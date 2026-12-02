@@ -201,6 +201,7 @@
 .grade-tab:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
 @keyframes lessonFlash{0%{box-shadow:0 0 0 3px #a5b4fc}100%{box-shadow:var(--shadow)}}
 .lesson.flash{animation:lessonFlash 2s ease-out}
+[hidden]{display:none!important}
 .icon-btn{white-space:nowrap;flex:0 0 auto}
 .view-switch{display:inline-flex;background:#e9ecf5;border-radius:12px;padding:3px;margin-top:12px}
 .view-switch button{border:0;background:transparent;padding:8px 14px;border-radius:10px;font-weight:800;color:#64748b}
@@ -238,6 +239,7 @@
 .legend .lg-plan::before{background:var(--primary-soft)}
 .legend .lg-miss::before{background:#ffedd5}
 .legend .lg-off::before{background:#f6f7f9}
+.legend .lg-chg::before{background:#fef3c7}
 .cell-lessons{display:grid;gap:6px;max-height:300px;overflow:auto;padding:2px}
 .cell-lessons label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);font-weight:600;margin:0;cursor:pointer}
 .cell-lessons label.checked{background:var(--done-soft);border-color:#bbf7d0}
@@ -250,6 +252,16 @@
 .tt-table select{width:100%;min-width:70px;border:1px solid #dbe3ef;border-radius:7px;padding:5px 2px;background:#fff;font-size:13px}
 .tt-table select.filled{background:var(--primary-soft);border-color:#c7d2fe;color:#3730a3;font-weight:800}
 #timetableDialog{max-width:760px}
+.date-btn{border:0;background:transparent;padding:0;text-align:left;font:inherit;font-weight:800;color:inherit;cursor:pointer;display:block;width:100%}
+.date-btn:hover{color:var(--primary)}
+.day-tag{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:5px;padding:1px 5px;vertical-align:2px}
+.day-label{font-size:11px;font-weight:700;color:#b45309;margin-top:3px;white-space:normal;max-width:120px}
+.period-tag.changed{color:#92400e;background:#fef3c7}
+.tt-version-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tt-version-bar select,.tt-new-box input{border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit}
+.tt-new-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px}
+.tt-table select.diff{background:#fef3c7;border-color:#fcd34d;color:#92400e;font-weight:800}
+.tt-table td.base{color:var(--muted);font-weight:700;white-space:nowrap}
 @media (min-width:700px){
   .date-table{font-size:15px}
   .cell-lesson,.cell-memo{font-size:14px}
@@ -299,8 +311,8 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
       </div>
       <p class="small-note" id="ttHint" hidden>🗓 <b>시간표 설정</b>에서 요일별 교시를 정해 두면 수업 있는 날과 교시가 표에 자동으로 표시돼요.</p>
       <div class="date-table-wrap"><table class="date-table" id="dateTable"></table></div>
-      <div class="legend"><span class="lg-plan">시간표 수업</span><span class="lg-miss">지난 수업인데 기록 없음</span><span class="lg-off">시간표에 없는 날</span></div>
-      <p class="small-note" style="margin-top:6px">칸을 누르면 그날 한 차시를 체크하거나 메모를 남길 수 있어요. 차시별 화면의 완료 체크와 서로 연결돼 있어요.</p>
+      <div class="legend"><span class="lg-plan">시간표 수업</span><span class="lg-miss">지난 수업인데 기록 없음</span><span class="lg-off">시간표에 없는 날</span><span class="lg-chg">그날만 바뀐 수업</span></div>
+      <p class="small-note" style="margin-top:6px"><b>날짜</b>를 누르면 그날만 시간표를 바꿀 수 있어요(교환·보강·행사). <b>칸</b>을 누르면 그날 한 차시를 체크하거나 메모를 남겨요. 차시별 화면의 완료 체크와 서로 연결돼 있어요.</p>
     </section>
   </div>
 
@@ -371,6 +383,17 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
   <div class="modal">
     <h2>🗓 내 시간표</h2>
     <p class="small-note" style="margin-top:-6px">요일·교시마다 수업하는 반을 골라 주세요. 반 목록은 차시별 화면의 학년·반 관리에서 바꿀 수 있어요.</p>
+    <div class="field tt-version-bar">
+      <label for="ttVersion" style="margin:0">적용 기간</label>
+      <select id="ttVersion"></select>
+      <button type="button" class="btn" id="ttNewVersion">+ 새 시간표 시작</button>
+      <button type="button" class="btn danger" id="ttDeleteVersion">이 시간표 삭제</button>
+    </div>
+    <div class="tt-new-box" id="ttNewBox" hidden>
+      <input type="date" id="ttNewFrom" aria-label="새 시간표 적용 시작일">
+      <button type="button" class="btn primary" id="ttNewConfirm">이 날짜부터 적용</button>
+      <span class="small-note">선택한 날짜부터 새 시간표가 쓰여요. 그 전 날짜는 이전 시간표 그대로예요. 지금 보고 있는 시간표를 복사해서 시작해요.</span>
+    </div>
     <div class="field" style="display:flex;align-items:center;gap:8px">
       <label for="ttPeriods" style="margin:0">하루 교시 수</label>
       <select id="ttPeriods" style="border:1px solid var(--line);border-radius:8px;padding:5px"></select>
@@ -380,6 +403,24 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
       <button type="button" class="btn danger" id="clearTimetable" style="margin-right:auto">모두 지우기</button>
       <button type="button" class="btn" id="cancelTimetable">취소</button>
       <button type="button" class="btn primary" id="saveTimetable">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dayDialog">
+  <div class="modal">
+    <h2 id="dayTitle"></h2>
+    <p class="small-note" style="margin-top:-6px">이날만 시간표를 바꿔요. (교환·보강 수업, 행사 등) 다른 날의 기본 시간표는 그대로예요.</p>
+    <div class="field">
+      <label for="dayLabelInput">이날 메모 (선택)</label>
+      <input id="dayLabelInput" placeholder="예: 체육대회, 시험, 재량휴업일" maxlength="40" />
+    </div>
+    <div class="tt-wrap"><table class="tt-table" id="dayTable"></table></div>
+    <div class="modal-actions" style="flex-wrap:wrap">
+      <button type="button" class="btn" id="dayNoClass" style="margin-right:auto">이날 수업 없음</button>
+      <button type="button" class="btn" id="dayReset">기본 시간표로</button>
+      <button type="button" class="btn" id="dayCancel">취소</button>
+      <button type="button" class="btn primary" id="daySave">저장</button>
     </div>
   </div>
 </dialog>
@@ -518,6 +559,10 @@ function defaultState(){
 // 예전 형식(classes/lessons만 있는 데이터)을 학년 형식으로 바꿔줍니다.
 function migrateState(data){
   if(!data || typeof data!=='object') return null;
+  if(data.timetable && !Array.isArray(data.timetables)){
+    if(Object.keys(data.timetable).length) data.timetables=[{from:'',slots:data.timetable}];
+    delete data.timetable;
+  }
   if(Array.isArray(data.grades) && data.grades.length){
     data.grades.forEach(g=>{g.id=g.id||uid();g.name=g.name||'학년';g.classes=Array.isArray(g.classes)?g.classes:[];g.lessons=Array.isArray(g.lessons)?g.lessons:[];});
     return data;
@@ -984,7 +1029,7 @@ document.getElementById('deleteGradeBtn').addEventListener('click',()=>{
   askDelete('학년 삭제',`‘${g.name}’을(를) 삭제할까요? 이 학년의 반, 차시 ${g.lessons.length}개, 첨부파일, 진도 기록이 모두 삭제됩니다. 다른 학년은 그대로 유지돼요.`,async()=>{
     const next=JSON.parse(JSON.stringify(state));
     next.grades=next.grades.filter(x=>x.id!==g.id);
-    if(next.timetable)for(const k of Object.keys(next.timetable))if(next.timetable[k].startsWith(g.id+'|'))delete next.timetable[k];
+    forEachSlotMap(next,m=>{for(const k of Object.keys(m))if(String(m[k]).startsWith(g.id+'|'))delete m[k];});
     persistState(next);state=next;
     selectGrade(next.grades[0].id);
     for(const r of g.lessons.flatMap(l=>l.resources||[]).filter(x=>x.type==='file'))await deleteFileResource(r);
@@ -1003,11 +1048,20 @@ function classKey(gid,c){return gid+'|'+c;}
 function colLabel(g,c){const gd=(g.name.match(/\d+/)||[])[0],cd=(c.match(/\d+/)||[])[0];return gd&&cd?`${gd}-${cd}`:`${g.name} ${c}`;}
 function allCols(){return state.grades.flatMap(g=>g.classes.map(c=>({g,c,key:classKey(g.id,c),label:colLabel(g,c)})));}
 function periodsOf(s){return Number(s.periods)||7;}
-function schedPeriods(weekday,key){const tt=state.timetable||{},out=[];for(let p=1;p<=periodsOf(state);p++)if(tt[`${weekday}-${p}`]===key)out.push(p);return out;}
+function versionsOf(s){return (Array.isArray(s.timetables)?s.timetables:[]).slice().sort((a,b)=>(a.from||'').localeCompare(b.from||''));}
+function versionAt(s,date){let v=null;for(const x of versionsOf(s))if(!x.from||x.from<=date)v=x;return v;}
+// 그날의 기본 시간표: {교시: 반키}
+function baseDay(s,date){const v=versionAt(s,date),w=parseIso(date).getDay(),out={};if(!v)return out;for(let p=1;p<=periodsOf(s);p++){const k=v.slots[`${w}-${p}`];if(k)out[p]=k;}return out;}
+function dayOverride(s,date){return s.dayOverrides&&s.dayOverrides[date]||null;}
+function daySlots(s,date){const o=dayOverride(s,date);return o?(o.slots||{}):baseDay(s,date);}
+function hasAnyTimetable(s=state){return versionsOf(s).some(v=>Object.keys(v.slots||{}).length)||!!(s.dayOverrides&&Object.keys(s.dayOverrides).length);}
+function schedInfo(date,key){const slots=daySlots(state,date),base=baseDay(state,date),o=dayOverride(state,date),out=[];for(let p=1;p<=periodsOf(state);p++)if(slots[p]===key)out.push({p,changed:!!o&&base[p]!==key});return out;}
+function schedPeriods(date,key){return schedInfo(date,key).map(x=>x.p);}
+function forEachSlotMap(s,fn){versionsOf(s).forEach(v=>fn(v.slots||(v.slots={})));if(s.dayOverrides)Object.values(s.dayOverrides).forEach(o=>fn(o.slots||(o.slots={})));}
 function renameClassRefs(s,gid,oldName,newName){
   const g=s.grades.find(x=>x.id===gid);
   if(g&&g.notes)for(const d of Object.keys(g.notes)){const n=g.notes[d];if(Object.prototype.hasOwnProperty.call(n,oldName)){if(newName)n[newName]=n[oldName];delete n[oldName];}if(!Object.keys(n).length)delete g.notes[d];}
-  if(s.timetable)for(const k of Object.keys(s.timetable))if(s.timetable[k]===classKey(gid,oldName)){if(newName)s.timetable[k]=classKey(gid,newName);else delete s.timetable[k];}
+  forEachSlotMap(s,m=>{for(const k of Object.keys(m))if(m[k]===classKey(gid,oldName)){if(newName)m[k]=classKey(gid,newName);else delete m[k];}});
 }
 const RANGE_KEY='lessonTracker_range_v1';
 let rangeMode=localStorage.getItem(RANGE_KEY)==='month'?'month':'week';
@@ -1025,8 +1079,7 @@ function renderDateView(){
     ?`${start.getFullYear()}년 ${start.getMonth()+1}월`
     :`${start.getMonth()+1}.${start.getDate()} ~ ${end.getMonth()+1}.${end.getDate()}`;
   document.querySelectorAll('[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===rangeMode));
-  const tt=state.timetable||{};
-  const ttEmpty=!Object.keys(tt).length;
+  const ttEmpty=!hasAnyTimetable();
   document.getElementById('ttHint').hidden=!ttEmpty;
   // 완료 기록 모으기: 날짜 → 반 → 차시들
   const rec={};
@@ -1042,8 +1095,7 @@ function renderDateView(){
   for(let d=new Date(start);d<=end;d=addDays(d,1)){
     const iso=isoOf(d),w=d.getDay();
     const weekday=w>=1&&w<=5;
-    const scheduled=weekday&&(ttEmpty||Object.keys(tt).some(k=>k.startsWith(w+'-')));
-    if(scheduled||hasAny(iso))rows.push(iso);
+    if(weekday||hasAny(iso)||(dayOverride(state,iso)&&Object.keys(dayOverride(state,iso).slots||{}).length))rows.push(iso);
   }
   const table=document.getElementById('dateTable');
   if(!cols.length){table.innerHTML='<tbody><tr><td class="empty" style="border:0">반이 없어요. 차시별 화면에서 반을 추가해 주세요.</td></tr></tbody>';return;}
@@ -1054,28 +1106,32 @@ function renderDateView(){
     const wk=isoOf(addDays(d,-((w+6)%7)));
     const weekStart=rangeMode==='month'&&prevWeek!==null&&wk!==prevWeek;prevWeek=wk;
     const cells=cols.map(x=>{
-      const ps=ttEmpty?[]:schedPeriods(w,x.key);
+      const info=ttEmpty?[]:schedInfo(iso,x.key);
+      const ps=info.map(i=>i.p);
       const ls=((rec[iso]||{})[x.key]||[]).slice().sort(compareLessons);
       const memo=noteOf(iso,x.g,x.c);
       let cls='date-cell';
       if(!ttEmpty&&!ps.length)cls+=' off';
       if(ps.length&&!ls.length&&!memo&&iso<today)cls+=' missing';
-      const inner=(ps.length?`<span class="period-tag">${ps.join('·')}교시</span>`:'')
+      const inner=info.map(i=>`<span class="period-tag ${i.changed?'changed':''}">${i.p}교시</span> `).join('')
         +ls.map(l=>`<div class="cell-lesson"><b>${escapeHtml(String(l.no))}차시</b> ${escapeHtml(l.title)}</div>`).join('')
         +(memo?`<div class="cell-memo">${escapeHtml(memo)}</div>`:'')
         +(!ls.length&&!memo&&(ps.length||ttEmpty)?'<span class="cell-plus">+</span>':'');
       return `<td><button type="button" class="${cls}" data-cell-date="${iso}" data-cell-grade="${escapeHtml(x.g.id)}" data-cell-class="${escapeHtml(x.c)}" aria-label="${escapeHtml(dateLabel(iso)+' '+x.label)}">${inner}</button></td>`;
     }).join('');
-    return `<tr class="${iso===today?'today':''} ${weekStart?'week-start':''}"><th class="date-col" scope="row">${dateLabel(iso)}</th>${cells}</tr>`;
+    const ov=dayOverride(state,iso);
+    const dateCell=`<button type="button" class="date-btn" data-day="${iso}" title="이날 시간표 바꾸기">${dateLabel(iso)}${ov?'<span class="day-tag">변경</span>':''}${ov&&ov.label?`<div class="day-label">${escapeHtml(ov.label)}</div>`:''}</button>`;
+    return `<tr class="${iso===today?'today':''} ${weekStart?'week-start':''}"><th class="date-col" scope="row">${dateCell}</th>${cells}</tr>`;
   }).join('');
   table.innerHTML=head+`<tbody>${body||`<tr><td colspan="${cols.length+1}" class="small-note" style="padding:20px;text-align:center">이 기간에는 수업이 없어요.</td></tr>`}</tbody>`;
   table.querySelectorAll('[data-cell-date]').forEach(b=>b.addEventListener('click',()=>openCellDialog(b.dataset.cellDate,b.dataset.cellGrade,b.dataset.cellClass)));
+  table.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>openDayDialog(b.dataset.day)));
 }
 let cellCtx=null;
 function openCellDialog(date,gid,c){
   const g=state.grades.find(x=>x.id===gid);if(!g)return;
   cellCtx={date,gid,c};
-  const ps=schedPeriods(parseIso(date).getDay(),classKey(gid,c));
+  const ps=schedPeriods(date,classKey(gid,c));
   document.getElementById('cellTitle').textContent=`${dateLabel(date)} · ${colLabel(g,c)}`;
   document.getElementById('cellSub').textContent=`${g.name} ${c}`+(ps.length?` · 시간표 ${ps.join('·')}교시`:'');
   const lessons=[...g.lessons].sort(compareLessons);
@@ -1115,37 +1171,103 @@ document.getElementById('saveCell').addEventListener('click',()=>{
   try{persistState(next);state=next;render();document.getElementById('cellDialog').close();showSaveToast();}
   catch(err){alert('저장에 실패했어요: '+(err.message||String(err)));}
 });
-// 시간표
-let ttDraft=null;
+// 시간표 (적용 시작일별 여러 개)
+let ttVersions=null, ttSel=0;
+function classOptions(v){return `<option value="">—</option>`+allCols().map(x=>`<option value="${escapeHtml(x.key)}" ${x.key===v?'selected':''}>${escapeHtml(x.label)}</option>`).join('');}
+function keyLabel(k){const x=allCols().find(c=>c.key===k);return x?x.label:'—';}
+function versionLabel(v,i){const active=versionAt({timetables:ttVersions},todayLocal())===v;return (v.from?`${dateLabel(v.from)}부터`:(i===0?'처음부터':'날짜 미정'))+(active?' (지금 적용 중)':'');}
 function renderTimetableTable(){
-  const cols=allCols();
+  const vs=document.getElementById('ttVersion');
+  vs.innerHTML=ttVersions.map((v,i)=>`<option value="${i}">${escapeHtml(versionLabel(v,i))}</option>`).join('');
+  vs.value=String(ttSel);
+  document.getElementById('ttDeleteVersion').hidden=ttVersions.length<=1;
+  const slots=ttVersions[ttSel].slots;
   const n=Number(document.getElementById('ttPeriods').value)||7;
-  const opts=v=>`<option value="">—</option>`+cols.map(x=>`<option value="${escapeHtml(x.key)}" ${x.key===v?'selected':''}>${escapeHtml(x.label)}</option>`).join('');
   let html='<thead><tr><th>교시</th>'+[1,2,3,4,5].map(w=>`<th>${DAY_NAMES[w]}</th>`).join('')+'</tr></thead><tbody>';
   for(let p=1;p<=n;p++){
-    html+=`<tr><th>${p}</th>`+[1,2,3,4,5].map(w=>{const v=ttDraft[`${w}-${p}`]||'';return `<td><select data-tt="${w}-${p}" class="${v?'filled':''}" aria-label="${DAY_NAMES[w]}요일 ${p}교시">${opts(v)}</select></td>`;}).join('')+'</tr>';
+    html+=`<tr><th>${p}</th>`+[1,2,3,4,5].map(w=>{const v=slots[`${w}-${p}`]||'';return `<td><select data-tt="${w}-${p}" class="${v?'filled':''}" aria-label="${DAY_NAMES[w]}요일 ${p}교시">${classOptions(v)}</select></td>`;}).join('')+'</tr>';
   }
   const t=document.getElementById('ttTable');t.innerHTML=html+'</tbody>';
-  t.querySelectorAll('select').forEach(sel=>sel.addEventListener('change',()=>{if(sel.value)ttDraft[sel.dataset.tt]=sel.value;else delete ttDraft[sel.dataset.tt];sel.classList.toggle('filled',!!sel.value);}));
+  t.querySelectorAll('select').forEach(sel=>sel.addEventListener('change',()=>{if(sel.value)slots[sel.dataset.tt]=sel.value;else delete slots[sel.dataset.tt];sel.classList.toggle('filled',!!sel.value);}));
 }
+function sortTtVersions(keep){ttVersions.sort((a,b)=>(a.from||'').localeCompare(b.from||''));ttSel=Math.max(0,ttVersions.indexOf(keep));}
 document.getElementById('openTimetable').addEventListener('click',()=>{
-  ttDraft=JSON.parse(JSON.stringify(state.timetable||{}));
+  ttVersions=JSON.parse(JSON.stringify(versionsOf(state)));
+  if(!ttVersions.length)ttVersions=[{from:'',slots:{}}];
+  const cur=versionAt({timetables:ttVersions},todayLocal());
+  ttSel=Math.max(0,ttVersions.indexOf(cur));
   const sel=document.getElementById('ttPeriods');
   sel.innerHTML=[5,6,7,8,9].map(n=>`<option value="${n}">${n}교시</option>`).join('');
   sel.value=String(periodsOf(state));
+  document.getElementById('ttNewBox').hidden=true;
   renderTimetableTable();
   document.getElementById('timetableDialog').showModal();
 });
+document.getElementById('ttVersion').addEventListener('change',e=>{ttSel=Number(e.target.value);renderTimetableTable();});
 document.getElementById('ttPeriods').addEventListener('change',renderTimetableTable);
-document.getElementById('clearTimetable').addEventListener('click',()=>{if(confirm('시간표를 모두 지울까요? (저장을 눌러야 반영돼요)')){ttDraft={};renderTimetableTable();}});
+document.getElementById('ttNewVersion').addEventListener('click',()=>{const box=document.getElementById('ttNewBox');box.hidden=!box.hidden;document.getElementById('ttNewFrom').value=todayLocal();});
+document.getElementById('ttNewConfirm').addEventListener('click',()=>{
+  const from=document.getElementById('ttNewFrom').value;
+  if(!from){alert('적용 시작일을 골라 주세요.');return;}
+  const same=ttVersions.find(v=>(v.from||'')===from);
+  if(same){sortTtVersions(same);document.getElementById('ttNewBox').hidden=true;renderTimetableTable();alert('그 날짜에 시작하는 시간표가 이미 있어서 그 시간표를 열었어요.');return;}
+  const nv={from,slots:JSON.parse(JSON.stringify(ttVersions[ttSel].slots))};
+  ttVersions.push(nv);sortTtVersions(nv);
+  document.getElementById('ttNewBox').hidden=true;
+  renderTimetableTable();
+});
+document.getElementById('ttDeleteVersion').addEventListener('click',()=>{
+  if(ttVersions.length<=1)return;
+  if(!confirm(`‘${versionLabel(ttVersions[ttSel],ttSel)}’ 시간표를 삭제할까요? 그 기간에는 바로 앞 시간표가 쓰여요. (저장을 눌러야 반영돼요)`))return;
+  ttVersions.splice(ttSel,1);
+  if(!ttVersions.some(v=>!v.from))ttVersions[0].from='';
+  ttSel=Math.min(ttSel,ttVersions.length-1);renderTimetableTable();
+});
+document.getElementById('clearTimetable').addEventListener('click',()=>{if(confirm('지금 보고 있는 시간표의 칸을 모두 비울까요? (저장을 눌러야 반영돼요)')){ttVersions[ttSel].slots={};renderTimetableTable();}});
 document.getElementById('cancelTimetable').addEventListener('click',()=>document.getElementById('timetableDialog').close());
 document.getElementById('saveTimetable').addEventListener('click',()=>{
   const next=JSON.parse(JSON.stringify(state));
   const n=Number(document.getElementById('ttPeriods').value)||7;
   next.periods=n;
-  next.timetable={};
-  for(const [k,v] of Object.entries(ttDraft))if(Number(k.split('-')[1])<=n)next.timetable[k]=v;
+  next.timetables=ttVersions.map(v=>{const slots={};for(const [k,val] of Object.entries(v.slots))if(Number(k.split('-')[1])<=n)slots[k]=val;return {from:v.from||'',slots};});
+  delete next.timetable;
   try{persistState(next);state=next;render();document.getElementById('timetableDialog').close();showSaveToast();}
+  catch(err){alert('저장에 실패했어요: '+(err.message||String(err)));}
+});
+// 하루만 시간표 바꾸기
+let dayCtx=null;
+function renderDayTable(slots){
+  const base=baseDay(state,dayCtx);
+  let html='<thead><tr><th>교시</th><th>기본</th><th>이날</th></tr></thead><tbody>';
+  for(let p=1;p<=periodsOf(state);p++){
+    const v=slots[p]||'';
+    html+=`<tr><th>${p}</th><td class="base">${base[p]?escapeHtml(keyLabel(base[p])):'—'}</td><td><select data-dp="${p}" class="${v!==(base[p]||'')?'diff':v?'filled':''}">${classOptions(v)}</select></td></tr>`;
+  }
+  const t=document.getElementById('dayTable');t.innerHTML=html+'</tbody>';
+  t.querySelectorAll('select').forEach(sel=>sel.addEventListener('change',()=>{const b=base[sel.dataset.dp]||'';sel.className=sel.value!==b?'diff':sel.value?'filled':'';}));
+}
+function readDaySlots(){const out={};document.querySelectorAll('#dayTable select').forEach(sel=>{if(sel.value)out[sel.dataset.dp]=sel.value;});return out;}
+function openDayDialog(date){
+  dayCtx=date;
+  const o=dayOverride(state,date);
+  document.getElementById('dayTitle').textContent=`${dateLabel(date)} 시간표`;
+  document.getElementById('dayLabelInput').value=o&&o.label||'';
+  renderDayTable(daySlots(state,date));
+  document.getElementById('dayDialog').showModal();
+}
+document.getElementById('dayNoClass').addEventListener('click',()=>{renderDayTable({});if(!document.getElementById('dayLabelInput').value)document.getElementById('dayLabelInput').focus();});
+document.getElementById('dayReset').addEventListener('click',()=>{renderDayTable(baseDay(state,dayCtx));document.getElementById('dayLabelInput').value='';});
+document.getElementById('dayCancel').addEventListener('click',()=>document.getElementById('dayDialog').close());
+document.getElementById('daySave').addEventListener('click',()=>{
+  const date=dayCtx;if(!date)return;
+  const slots=readDaySlots(),base=baseDay(state,date);
+  const label=document.getElementById('dayLabelInput').value.trim();
+  const same=JSON.stringify(Object.entries(slots).sort())===JSON.stringify(Object.entries(base).map(([k,v])=>[String(k),v]).sort());
+  const next=JSON.parse(JSON.stringify(state));
+  next.dayOverrides=next.dayOverrides||{};
+  if(same&&!label)delete next.dayOverrides[date];
+  else next.dayOverrides[date]={slots,label};
+  try{persistState(next);state=next;render();document.getElementById('dayDialog').close();showSaveToast();}
   catch(err){alert('저장에 실패했어요: '+(err.message||String(err)));}
 });
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{currentView=b.dataset.view;try{localStorage.setItem(VIEW_KEY,currentView);}catch(e){}render();}));
