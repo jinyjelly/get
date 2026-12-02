@@ -202,6 +202,62 @@
 @keyframes lessonFlash{0%{box-shadow:0 0 0 3px #a5b4fc}100%{box-shadow:var(--shadow)}}
 .lesson.flash{animation:lessonFlash 2s ease-out}
 .icon-btn{white-space:nowrap;flex:0 0 auto}
+.view-switch{display:inline-flex;background:#e9ecf5;border-radius:12px;padding:3px;margin-top:12px}
+.view-switch button{border:0;background:transparent;padding:8px 14px;border-radius:10px;font-weight:800;color:#64748b}
+.view-switch button.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.range-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.range-bar .range-label{font-weight:800;font-size:15px;margin:0 4px}
+.range-bar .btn{padding:7px 10px}
+.range-bar .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-left:auto}
+.range-bar .seg button{border:0;background:#fff;padding:7px 11px;font-weight:800;color:#64748b}
+.range-bar .seg button.active{background:var(--primary-soft);color:var(--primary)}
+.date-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.date-table{border-collapse:separate;border-spacing:0;min-width:100%;font-size:13px}
+.date-table th,.date-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;vertical-align:top}
+.date-table tr:last-child td,.date-table tr:last-child th{border-bottom:0}
+.date-table th:last-child,.date-table td:last-child{border-right:0}
+.date-table thead th{background:#f8fafc;padding:9px 8px;font-weight:800;text-align:center;white-space:nowrap}
+.date-table .date-col{position:sticky;left:0;z-index:2;background:#f8fafc;text-align:left;padding:9px 10px;white-space:nowrap;font-weight:800}
+.date-table tbody .date-col{background:#fff}
+.date-table tr.today .date-col{color:var(--primary);background:#f5f7ff}
+.date-table tr.week-start td,.date-table tr.week-start th{border-top:2px solid #cbd5e1}
+.date-table td{height:1px}
+.date-cell{display:block;height:100%;width:100%;min-width:112px;max-width:210px;min-height:56px;border:0;background:#fff;text-align:left;padding:6px 7px;cursor:pointer;color:inherit}
+.date-cell:hover{background:#f5f7ff}
+.date-cell.off{background:#f6f7f9}
+.date-cell.off:hover{background:#eef0f4}
+.date-cell.missing{background:#fff7ed}
+.period-tag{display:inline-block;font-size:11px;font-weight:800;color:#4338ca;background:var(--primary-soft);border-radius:6px;padding:1px 6px;margin-bottom:3px}
+.date-cell.missing .period-tag{color:#c2410c;background:#ffedd5}
+.cell-lesson{font-size:12px;line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell-lesson b{color:#15803d}
+.cell-memo{font-size:12px;color:#92400e;background:#fffbeb;border-radius:6px;padding:2px 5px;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.cell-plus{color:#cbd5e1;font-size:15px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
+.legend .lg-plan::before{background:var(--primary-soft)}
+.legend .lg-miss::before{background:#ffedd5}
+.legend .lg-off::before{background:#f6f7f9}
+.cell-lessons{display:grid;gap:6px;max-height:300px;overflow:auto;padding:2px}
+.cell-lessons label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);font-weight:600;margin:0;cursor:pointer}
+.cell-lessons label.checked{background:var(--done-soft);border-color:#bbf7d0}
+.cell-lessons input{margin-top:3px}
+.cell-lessons small{color:var(--muted);font-weight:500}
+.tt-wrap{overflow-x:auto}
+.tt-table{border-collapse:collapse;width:100%;font-size:13px}
+.tt-table th,.tt-table td{border:1px solid var(--line);padding:4px;text-align:center}
+.tt-table th{background:#f8fafc;font-weight:800;white-space:nowrap}
+.tt-table select{width:100%;min-width:70px;border:1px solid #dbe3ef;border-radius:7px;padding:5px 2px;background:#fff;font-size:13px}
+.tt-table select.filled{background:var(--primary-soft);border-color:#c7d2fe;color:#3730a3;font-weight:800}
+#timetableDialog{max-width:760px}
+@media (min-width:700px){
+  .date-table{font-size:15px}
+  .cell-lesson,.cell-memo{font-size:14px}
+  .period-tag{font-size:12px}
+  .date-cell{min-width:140px}
+  .view-switch button{font-size:16px;padding:9px 18px}
+  .tt-table select{font-size:14px}
+}
 .drag-handle{flex:0 0 auto;touch-action:none;cursor:grab;border:0;background:transparent;color:#94a3b8;font-size:20px;line-height:1;padding:8px 3px;border-radius:8px;user-select:none;-webkit-user-select:none}
 .drag-handle:hover{background:#f1f5f9;color:#475569}
 .drag-handle:active{cursor:grabbing}
@@ -223,6 +279,32 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
   </div>
 
 
+  <div class="view-switch" role="tablist" aria-label="보기 방식">
+    <button type="button" data-view="lesson">차시별</button>
+    <button type="button" data-view="date">반별 날짜표</button>
+  </div>
+
+  <div id="dateView" hidden>
+    <section class="section-card">
+      <div class="section-head">
+        <span class="section-title">반별 날짜표</span>
+        <button type="button" class="btn" id="openTimetable">🗓 시간표 설정</button>
+      </div>
+      <div class="range-bar">
+        <button type="button" class="btn" id="rangePrev" aria-label="이전">◀</button>
+        <span class="range-label" id="rangeLabel"></span>
+        <button type="button" class="btn" id="rangeNext" aria-label="다음">▶</button>
+        <button type="button" class="btn" id="rangeToday">오늘</button>
+        <div class="seg"><button type="button" data-range="week">주</button><button type="button" data-range="month">월</button></div>
+      </div>
+      <p class="small-note" id="ttHint" hidden>🗓 <b>시간표 설정</b>에서 요일별 교시를 정해 두면 수업 있는 날과 교시가 표에 자동으로 표시돼요.</p>
+      <div class="date-table-wrap"><table class="date-table" id="dateTable"></table></div>
+      <div class="legend"><span class="lg-plan">시간표 수업</span><span class="lg-miss">지난 수업인데 기록 없음</span><span class="lg-off">시간표에 없는 날</span></div>
+      <p class="small-note" style="margin-top:6px">칸을 누르면 그날 한 차시를 체크하거나 메모를 남길 수 있어요. 차시별 화면의 완료 체크와 서로 연결돼 있어요.</p>
+    </section>
+  </div>
+
+  <div id="lessonView">
   <nav class="grade-tabs" id="gradeTabs" aria-label="학년 선택"></nav>
 
   <section class="section-card">
@@ -243,6 +325,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 
   <div id="lessonList" class="lesson-list"></div>
   <div id="emptyState" class="empty" hidden>아직 등록된 차시가 없어요.<br>아래 <b>+ 차시 추가</b>를 눌러 시작해보세요.</div>
+  </div>
 </div>
 
 <button class="fab" id="addLessonBtn">+ 차시 추가</button>
@@ -261,6 +344,42 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
       <button type="button" class="btn danger" id="deleteGradeBtn" style="margin-right:auto">학년 삭제</button>
       <button type="button" class="btn" id="cancelGradeBtn">취소</button>
       <button type="button" class="btn primary" id="saveGradeBtn">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="cellDialog">
+  <div class="modal">
+    <h2 id="cellTitle"></h2>
+    <p class="small-note" id="cellSub" style="margin-top:-8px"></p>
+    <div class="field">
+      <label>이날 한 차시 (체크하면 차시별 화면에도 완료로 표시돼요)</label>
+      <div id="cellLessons" class="cell-lessons"></div>
+    </div>
+    <div class="field">
+      <label for="cellMemo">메모 (선택)</label>
+      <textarea id="cellMemo" style="min-height:64px" placeholder="예: 수행평가, 행사로 수업 없음, 보강"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="cancelCell">취소</button>
+      <button type="button" class="btn primary" id="saveCell">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="timetableDialog">
+  <div class="modal">
+    <h2>🗓 내 시간표</h2>
+    <p class="small-note" style="margin-top:-6px">요일·교시마다 수업하는 반을 골라 주세요. 반 목록은 차시별 화면의 학년·반 관리에서 바꿀 수 있어요.</p>
+    <div class="field" style="display:flex;align-items:center;gap:8px">
+      <label for="ttPeriods" style="margin:0">하루 교시 수</label>
+      <select id="ttPeriods" style="border:1px solid var(--line);border-radius:8px;padding:5px"></select>
+    </div>
+    <div class="tt-wrap"><table class="tt-table" id="ttTable"></table></div>
+    <div class="modal-actions">
+      <button type="button" class="btn danger" id="clearTimetable" style="margin-right:auto">모두 지우기</button>
+      <button type="button" class="btn" id="cancelTimetable">취소</button>
+      <button type="button" class="btn primary" id="saveTimetable">저장</button>
     </div>
   </div>
 </dialog>
@@ -474,7 +593,15 @@ function normalizeUrl(url){
   return /^https?:\/\//i.test(url) ? url : 'https://' + url;
 }
 
+const VIEW_KEY='lessonTracker_view_v1';
+let currentView=localStorage.getItem(VIEW_KEY)==='date'?'date':'lesson';
 function render(){
+  const dv=currentView==='date';
+  document.getElementById('dateView').hidden=!dv;
+  document.getElementById('lessonView').hidden=dv;
+  document.getElementById('addLessonBtn').hidden=dv;
+  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===currentView);b.setAttribute('aria-selected',b.dataset.view===currentView);});
+  if(dv){renderDateView();return;}
   renderGrades();
   renderClasses();
   renderLessons();
@@ -527,11 +654,13 @@ function saveClassFromButton(){
       const old=G(next).classes[idx];
       G(next).classes[idx]=name;
       G(next).lessons.forEach(l=>{l.done=l.done||{};if(Object.prototype.hasOwnProperty.call(l.done,old)){l.done[name]=l.done[old];delete l.done[old];}l.doneDates=l.doneDates||{};if(Object.prototype.hasOwnProperty.call(l.doneDates,old)){l.doneDates[name]=l.doneDates[old];delete l.doneDates[old];}});
+      renameClassRefs(next,G(next).id,old,name);
     }
     if(mode==='delete'){
       const old=G(next).classes[idx];
       G(next).classes.splice(idx,1);
       G(next).lessons.forEach(l=>{if(l.done)delete l.done[old];if(l.doneDates)delete l.doneDates[old];});
+      renameClassRefs(next,G(next).id,old,null);
     }
     persistState(next);
     state=next;
@@ -855,12 +984,175 @@ document.getElementById('deleteGradeBtn').addEventListener('click',()=>{
   askDelete('학년 삭제',`‘${g.name}’을(를) 삭제할까요? 이 학년의 반, 차시 ${g.lessons.length}개, 첨부파일, 진도 기록이 모두 삭제됩니다. 다른 학년은 그대로 유지돼요.`,async()=>{
     const next=JSON.parse(JSON.stringify(state));
     next.grades=next.grades.filter(x=>x.id!==g.id);
+    if(next.timetable)for(const k of Object.keys(next.timetable))if(next.timetable[k].startsWith(g.id+'|'))delete next.timetable[k];
     persistState(next);state=next;
     selectGrade(next.grades[0].id);
     for(const r of g.lessons.flatMap(l=>l.resources||[]).filter(x=>x.type==='file'))await deleteFileResource(r);
     showSaveToast();
   });
 });
+
+// ================= 반별 날짜표 + 시간표 =================
+const DAY_NAMES='일월화수목금토';
+function isoOf(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function parseIso(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function dateLabel(s){const d=parseIso(s);return `${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}(${DAY_NAMES[d.getDay()]})`;}
+function shortDate(s){const d=parseIso(s);return `${d.getMonth()+1}.${d.getDate()}`;}
+function classKey(gid,c){return gid+'|'+c;}
+function colLabel(g,c){const gd=(g.name.match(/\d+/)||[])[0],cd=(c.match(/\d+/)||[])[0];return gd&&cd?`${gd}-${cd}`:`${g.name} ${c}`;}
+function allCols(){return state.grades.flatMap(g=>g.classes.map(c=>({g,c,key:classKey(g.id,c),label:colLabel(g,c)})));}
+function periodsOf(s){return Number(s.periods)||7;}
+function schedPeriods(weekday,key){const tt=state.timetable||{},out=[];for(let p=1;p<=periodsOf(state);p++)if(tt[`${weekday}-${p}`]===key)out.push(p);return out;}
+function renameClassRefs(s,gid,oldName,newName){
+  const g=s.grades.find(x=>x.id===gid);
+  if(g&&g.notes)for(const d of Object.keys(g.notes)){const n=g.notes[d];if(Object.prototype.hasOwnProperty.call(n,oldName)){if(newName)n[newName]=n[oldName];delete n[oldName];}if(!Object.keys(n).length)delete g.notes[d];}
+  if(s.timetable)for(const k of Object.keys(s.timetable))if(s.timetable[k]===classKey(gid,oldName)){if(newName)s.timetable[k]=classKey(gid,newName);else delete s.timetable[k];}
+}
+const RANGE_KEY='lessonTracker_range_v1';
+let rangeMode=localStorage.getItem(RANGE_KEY)==='month'?'month':'week';
+let rangeAnchor=new Date();
+function rangeBounds(){
+  const a=new Date(rangeAnchor.getFullYear(),rangeAnchor.getMonth(),rangeAnchor.getDate());
+  if(rangeMode==='month')return [new Date(a.getFullYear(),a.getMonth(),1),new Date(a.getFullYear(),a.getMonth()+1,0)];
+  const mon=addDays(a,-((a.getDay()+6)%7));return [mon,addDays(mon,6)];
+}
+function renderDateView(){
+  const cols=allCols();
+  const [start,end]=rangeBounds();
+  const startIso=isoOf(start),endIso=isoOf(end),today=todayLocal();
+  document.getElementById('rangeLabel').textContent=rangeMode==='month'
+    ?`${start.getFullYear()}년 ${start.getMonth()+1}월`
+    :`${start.getMonth()+1}.${start.getDate()} ~ ${end.getMonth()+1}.${end.getDate()}`;
+  document.querySelectorAll('[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===rangeMode));
+  const tt=state.timetable||{};
+  const ttEmpty=!Object.keys(tt).length;
+  document.getElementById('ttHint').hidden=!ttEmpty;
+  // 완료 기록 모으기: 날짜 → 반 → 차시들
+  const rec={};
+  state.grades.forEach(g=>g.lessons.forEach(l=>g.classes.forEach(c=>{
+    const d=l.done&&l.done[c]&&l.doneDates&&l.doneDates[c];
+    if(!d)return;
+    if(!rec[d])rec[d]={};
+    const k=classKey(g.id,c);(rec[d][k]=rec[d][k]||[]).push(l);
+  })));
+  const noteOf=(d,g,c)=>(g.notes&&g.notes[d]&&g.notes[d][c])||'';
+  const hasAny=d=>!!rec[d]||state.grades.some(g=>g.notes&&g.notes[d]&&Object.keys(g.notes[d]).length);
+  const rows=[];
+  for(let d=new Date(start);d<=end;d=addDays(d,1)){
+    const iso=isoOf(d),w=d.getDay();
+    const weekday=w>=1&&w<=5;
+    const scheduled=weekday&&(ttEmpty||Object.keys(tt).some(k=>k.startsWith(w+'-')));
+    if(scheduled||hasAny(iso))rows.push(iso);
+  }
+  const table=document.getElementById('dateTable');
+  if(!cols.length){table.innerHTML='<tbody><tr><td class="empty" style="border:0">반이 없어요. 차시별 화면에서 반을 추가해 주세요.</td></tr></tbody>';return;}
+  const head=`<thead><tr><th class="date-col">날짜</th>${cols.map(x=>`<th>${escapeHtml(x.label)}</th>`).join('')}</tr></thead>`;
+  let prevWeek=null;
+  const body=rows.map(iso=>{
+    const d=parseIso(iso),w=d.getDay();
+    const wk=isoOf(addDays(d,-((w+6)%7)));
+    const weekStart=rangeMode==='month'&&prevWeek!==null&&wk!==prevWeek;prevWeek=wk;
+    const cells=cols.map(x=>{
+      const ps=ttEmpty?[]:schedPeriods(w,x.key);
+      const ls=((rec[iso]||{})[x.key]||[]).slice().sort(compareLessons);
+      const memo=noteOf(iso,x.g,x.c);
+      let cls='date-cell';
+      if(!ttEmpty&&!ps.length)cls+=' off';
+      if(ps.length&&!ls.length&&!memo&&iso<today)cls+=' missing';
+      const inner=(ps.length?`<span class="period-tag">${ps.join('·')}교시</span>`:'')
+        +ls.map(l=>`<div class="cell-lesson"><b>${escapeHtml(String(l.no))}차시</b> ${escapeHtml(l.title)}</div>`).join('')
+        +(memo?`<div class="cell-memo">${escapeHtml(memo)}</div>`:'')
+        +(!ls.length&&!memo&&(ps.length||ttEmpty)?'<span class="cell-plus">+</span>':'');
+      return `<td><button type="button" class="${cls}" data-cell-date="${iso}" data-cell-grade="${escapeHtml(x.g.id)}" data-cell-class="${escapeHtml(x.c)}" aria-label="${escapeHtml(dateLabel(iso)+' '+x.label)}">${inner}</button></td>`;
+    }).join('');
+    return `<tr class="${iso===today?'today':''} ${weekStart?'week-start':''}"><th class="date-col" scope="row">${dateLabel(iso)}</th>${cells}</tr>`;
+  }).join('');
+  table.innerHTML=head+`<tbody>${body||`<tr><td colspan="${cols.length+1}" class="small-note" style="padding:20px;text-align:center">이 기간에는 수업이 없어요.</td></tr>`}</tbody>`;
+  table.querySelectorAll('[data-cell-date]').forEach(b=>b.addEventListener('click',()=>openCellDialog(b.dataset.cellDate,b.dataset.cellGrade,b.dataset.cellClass)));
+}
+let cellCtx=null;
+function openCellDialog(date,gid,c){
+  const g=state.grades.find(x=>x.id===gid);if(!g)return;
+  cellCtx={date,gid,c};
+  const ps=schedPeriods(parseIso(date).getDay(),classKey(gid,c));
+  document.getElementById('cellTitle').textContent=`${dateLabel(date)} · ${colLabel(g,c)}`;
+  document.getElementById('cellSub').textContent=`${g.name} ${c}`+(ps.length?` · 시간표 ${ps.join('·')}교시`:'');
+  const lessons=[...g.lessons].sort(compareLessons);
+  const box=document.getElementById('cellLessons');
+  box.innerHTML=lessons.length?lessons.map(l=>{
+    const done=!!(l.done&&l.done[c]);const dd=done&&l.doneDates?l.doneDates[c]:'';
+    const here=done&&dd===date;
+    const meta=done&&!here?` <small>(${dd?shortDate(dd)+' 완료':'완료'} · 체크하면 이 날짜로 옮겨져요)</small>`:'';
+    return `<label class="${here?'checked':''}"><input type="checkbox" value="${escapeHtml(l.id)}" ${here?'checked':''}><span><b>${escapeHtml(String(l.no))}차시</b> ${escapeHtml(l.title)}${meta}</span></label>`;
+  }).join(''):'<div class="small-note">이 학년에 등록된 차시가 없어요.</div>';
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>i.closest('label').classList.toggle('checked',i.checked)));
+  document.getElementById('cellMemo').value=(g.notes&&g.notes[date]&&g.notes[date][c])||'';
+  document.getElementById('cellDialog').showModal();
+  // 아직 안 한 첫 차시가 보이도록 스크롤
+  const firstTodo=lessons.findIndex(l=>!(l.done&&l.done[c]));
+  const labels=box.querySelectorAll('label');
+  const target=labels[Math.max(0,firstTodo-1)];
+  if(target)box.scrollTop=target.offsetTop-box.offsetTop;
+}
+document.getElementById('cancelCell').addEventListener('click',()=>document.getElementById('cellDialog').close());
+document.getElementById('saveCell').addEventListener('click',()=>{
+  if(!cellCtx)return;
+  const {date,gid,c}=cellCtx;
+  const next=JSON.parse(JSON.stringify(state));
+  const g=next.grades.find(x=>x.id===gid);if(!g)return;
+  const checked=new Set([...document.querySelectorAll('#cellLessons input:checked')].map(i=>i.value));
+  g.lessons.forEach(l=>{
+    l.done=l.done||{};l.doneDates=l.doneDates||{};
+    const wasHere=l.done[c]&&l.doneDates[c]===date;
+    if(checked.has(l.id)){l.done[c]=true;l.doneDates[c]=date;}
+    else if(wasHere){delete l.done[c];delete l.doneDates[c];}
+  });
+  const memo=document.getElementById('cellMemo').value.trim();
+  g.notes=g.notes||{};
+  if(memo){g.notes[date]=g.notes[date]||{};g.notes[date][c]=memo;}
+  else if(g.notes[date]){delete g.notes[date][c];if(!Object.keys(g.notes[date]).length)delete g.notes[date];}
+  try{persistState(next);state=next;render();document.getElementById('cellDialog').close();showSaveToast();}
+  catch(err){alert('저장에 실패했어요: '+(err.message||String(err)));}
+});
+// 시간표
+let ttDraft=null;
+function renderTimetableTable(){
+  const cols=allCols();
+  const n=Number(document.getElementById('ttPeriods').value)||7;
+  const opts=v=>`<option value="">—</option>`+cols.map(x=>`<option value="${escapeHtml(x.key)}" ${x.key===v?'selected':''}>${escapeHtml(x.label)}</option>`).join('');
+  let html='<thead><tr><th>교시</th>'+[1,2,3,4,5].map(w=>`<th>${DAY_NAMES[w]}</th>`).join('')+'</tr></thead><tbody>';
+  for(let p=1;p<=n;p++){
+    html+=`<tr><th>${p}</th>`+[1,2,3,4,5].map(w=>{const v=ttDraft[`${w}-${p}`]||'';return `<td><select data-tt="${w}-${p}" class="${v?'filled':''}" aria-label="${DAY_NAMES[w]}요일 ${p}교시">${opts(v)}</select></td>`;}).join('')+'</tr>';
+  }
+  const t=document.getElementById('ttTable');t.innerHTML=html+'</tbody>';
+  t.querySelectorAll('select').forEach(sel=>sel.addEventListener('change',()=>{if(sel.value)ttDraft[sel.dataset.tt]=sel.value;else delete ttDraft[sel.dataset.tt];sel.classList.toggle('filled',!!sel.value);}));
+}
+document.getElementById('openTimetable').addEventListener('click',()=>{
+  ttDraft=JSON.parse(JSON.stringify(state.timetable||{}));
+  const sel=document.getElementById('ttPeriods');
+  sel.innerHTML=[5,6,7,8,9].map(n=>`<option value="${n}">${n}교시</option>`).join('');
+  sel.value=String(periodsOf(state));
+  renderTimetableTable();
+  document.getElementById('timetableDialog').showModal();
+});
+document.getElementById('ttPeriods').addEventListener('change',renderTimetableTable);
+document.getElementById('clearTimetable').addEventListener('click',()=>{if(confirm('시간표를 모두 지울까요? (저장을 눌러야 반영돼요)')){ttDraft={};renderTimetableTable();}});
+document.getElementById('cancelTimetable').addEventListener('click',()=>document.getElementById('timetableDialog').close());
+document.getElementById('saveTimetable').addEventListener('click',()=>{
+  const next=JSON.parse(JSON.stringify(state));
+  const n=Number(document.getElementById('ttPeriods').value)||7;
+  next.periods=n;
+  next.timetable={};
+  for(const [k,v] of Object.entries(ttDraft))if(Number(k.split('-')[1])<=n)next.timetable[k]=v;
+  try{persistState(next);state=next;render();document.getElementById('timetableDialog').close();showSaveToast();}
+  catch(err){alert('저장에 실패했어요: '+(err.message||String(err)));}
+});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{currentView=b.dataset.view;try{localStorage.setItem(VIEW_KEY,currentView);}catch(e){}render();}));
+document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{rangeMode=b.dataset.range;try{localStorage.setItem(RANGE_KEY,rangeMode);}catch(e){}renderDateView();}));
+document.getElementById('rangePrev').addEventListener('click',()=>{rangeAnchor=rangeMode==='month'?new Date(rangeAnchor.getFullYear(),rangeAnchor.getMonth()-1,1):addDays(rangeAnchor,-7);renderDateView();});
+document.getElementById('rangeNext').addEventListener('click',()=>{rangeAnchor=rangeMode==='month'?new Date(rangeAnchor.getFullYear(),rangeAnchor.getMonth()+1,1):addDays(rangeAnchor,7);renderDateView();});
+document.getElementById('rangeToday').addEventListener('click',()=>{rangeAnchor=new Date();renderDateView();});
 
 // events
 document.getElementById('addLessonBtn').addEventListener('click',openLessonDialog);
