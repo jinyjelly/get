@@ -202,6 +202,24 @@
 @keyframes lessonFlash{0%{box-shadow:0 0 0 3px #a5b4fc}100%{box-shadow:var(--shadow)}}
 .lesson.flash{animation:lessonFlash 2s ease-out}
 [hidden]{display:none!important}
+.today-list{display:grid;gap:10px}
+.today-card{display:flex;gap:12px;align-items:stretch;border:1px solid var(--line);border-left:8px solid var(--shade);border-radius:14px;padding:12px;background:#fff}
+.today-card.done{background:#fbfdfb}
+.tc-period{min-width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--shade);border-radius:10px;font-weight:900;font-size:19px;padding:6px}
+.tc-period small{font-size:11px;font-weight:700}
+.tc-main{flex:1;min-width:0}
+.tc-class{font-weight:900;font-size:19px}
+.tc-class small{font-size:13px;color:var(--muted);font-weight:700;margin-left:4px}
+.tc-line{font-size:14px;margin-top:5px;line-height:1.45}
+.tc-line .k{display:inline-block;min-width:62px;color:var(--muted);font-weight:700;font-size:12px}
+.tc-done{color:#15803d;font-weight:800}
+.tc-memo{font-weight:700;color:#1e293b}
+.tc-actions{display:flex;flex-direction:column;gap:6px;justify-content:center;flex:0 0 auto}
+.tc-actions .btn{white-space:nowrap}
+.today-empty{text-align:center;color:var(--muted);padding:34px 12px;border:1px dashed var(--line);border-radius:14px;background:#fff;font-size:15px}
+.today-empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+@media (max-width:520px){.today-card{flex-wrap:wrap}.tc-actions{flex-direction:row;width:100%}.tc-actions .btn{flex:1}}
+@media (min-width:700px){.tc-line{font-size:16px}.tc-line .k{font-size:14px;min-width:72px}}
 .date-table tr.holiday td{background:#f3f4f6}
 .date-table tr.holiday .date-cell{background:transparent}
 .date-table tr.holiday .date-btn{color:#dc2626}
@@ -352,6 +370,20 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
   <div class="view-switch" role="tablist" aria-label="보기 방식">
     <button type="button" data-view="lesson">차시별</button>
     <button type="button" data-view="date">반별 날짜표</button>
+    <button type="button" data-view="today">오늘 수업</button>
+  </div>
+
+  <div id="todayView" hidden>
+    <section class="section-card">
+      <div class="range-bar">
+        <button type="button" class="btn" id="dayPrev" aria-label="이전 수업일">◀</button>
+        <span class="range-label" id="todayLabel"></span>
+        <button type="button" class="btn" id="dayNext" aria-label="다음 수업일">▶</button>
+        <button type="button" class="btn" id="dayToday">오늘</button>
+      </div>
+      <div id="todayList" class="today-list"></div>
+      <p class="small-note" style="margin-top:10px"><b>✓ 완료</b>를 누르면 그 차시가 이 날짜로 기록돼요. <b>기록·메모</b>에서 다른 차시를 고르거나 메모를 남길 수 있어요.</p>
+    </section>
   </div>
 
   <div id="dateView" hidden>
@@ -809,7 +841,7 @@ function normalizeUrl(url){
 }
 
 const VIEW_KEY='lessonTracker_view_v1';
-let currentView=localStorage.getItem(VIEW_KEY)==='date'?'date':'lesson';
+let currentView=['date','today'].includes(localStorage.getItem(VIEW_KEY))?localStorage.getItem(VIEW_KEY):'lesson';
 function renderTermSelect(){
   const sel=document.getElementById('termSelect');
   sel.innerHTML=root.terms.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}${t.start&&t.end?` (${shortDate(t.start)}~${shortDate(t.end)})`:''}</option>`).join('');
@@ -817,12 +849,14 @@ function renderTermSelect(){
 }
 function render(){
   renderTermSelect();
-  const dv=currentView==='date';
-  document.getElementById('dateView').hidden=!dv;
-  document.getElementById('lessonView').hidden=dv;
-  document.getElementById('addLessonBtn').hidden=dv;
-  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===currentView);b.setAttribute('aria-selected',b.dataset.view===currentView);});
-  if(dv){renderDateView();return;}
+  const v=currentView;
+  document.getElementById('dateView').hidden=v!=='date';
+  document.getElementById('todayView').hidden=v!=='today';
+  document.getElementById('lessonView').hidden=v!=='lesson';
+  document.getElementById('addLessonBtn').hidden=v!=='lesson';
+  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===v);b.setAttribute('aria-selected',b.dataset.view===v);});
+  if(v==='date'){renderDateView();return;}
+  if(v==='today'){renderTodayView();return;}
   renderGrades();
   renderClasses();
   renderLessons();
@@ -1679,6 +1713,77 @@ document.getElementById('deleteTerm').addEventListener('click',()=>{
     showSaveToast();
   });
 });
+
+// ================= 오늘 수업 =================
+let todayAnchor=new Date();
+function todayCtx(iso){
+  const hol=[publicHoliday(iso),schoolHoliday(iso)].filter(Boolean).join(' · ');
+  const ov=dayOverride(state,iso);
+  return {hol,ov,off:(!!hol&&!ov)||!inTerm(iso)};
+}
+function renderTodayView(){
+  const iso=isoOf(todayAnchor),d=parseIso(iso),w=d.getDay(),today=todayLocal();
+  document.getElementById('todayLabel').textContent=`${dateLabel(iso)}${iso===today?' · 오늘':''}`;
+  const list=document.getElementById('todayList');
+  const {hol,ov,off}=todayCtx(iso);
+  // 이날 수업 목록: 시간표(하루 변경 반영) + 시간표 밖에서 기록한 반
+  const items=[];
+  if(!off)Object.entries(daySlots(state,iso)).forEach(([p,k])=>items.push({p:Number(p),key:k}));
+  state.grades.forEach(g=>g.classes.forEach(c=>{
+    const k=classKey(g.id,c);
+    if(items.some(i=>i.key===k))return;
+    const rec=g.lessons.some(l=>l.done&&l.done[c]&&l.doneDates&&l.doneDates[c]===iso)||(g.notes&&g.notes[iso]&&g.notes[iso][c]);
+    if(rec)items.push({p:null,key:k});
+  }));
+  items.sort((a,b)=>(a.p??99)-(b.p??99));
+  if(!items.length){
+    let msg='<b>수업이 없는 날이에요</b>';
+    if(hol)msg=`<b>🎌 ${escapeHtml(hol)}</b>오늘은 쉬는 날이에요.`;
+    else if(!inTerm(iso))msg=`<b>🏖 방학 기간이에요</b>학기 기간: ${termPeriodText()}`;
+    else if(!hasAnyTimetable())msg='<b>시간표가 아직 없어요</b>반별 날짜표의 🗓 시간표 설정에서 요일별 교시를 넣으면 여기에 그날 수업이 나와요.';
+    else if(w===0||w===6)msg='<b>주말이에요</b>◀ ▶로 다른 날을 볼 수 있어요.';
+    list.innerHTML=`<div class="today-empty">${msg}</div>`;return;
+  }
+  const dc=dayColor(w),dark=isDark(dc);
+  list.innerHTML=(hol&&ov?`<div class="small-note">🎌 ${escapeHtml(hol)} · 이날 바꾼 시간표대로 보여줘요</div>`:'')+(ov&&ov.label?`<div class="small-note" style="font-weight:800;color:#b45309">📌 ${escapeHtml(ov.label)}</div>`:'')+items.map(it=>{
+    const [gid,c]=[it.key.slice(0,it.key.indexOf('|')),it.key.slice(it.key.indexOf('|')+1)];
+    const g=state.grades.find(x=>x.id===gid);if(!g)return '';
+    const lessons=[...g.lessons].sort(compareLessons);
+    const dd=l=>l.done&&l.done[c]&&l.doneDates?l.doneDates[c]:'';
+    const doneHere=lessons.filter(l=>dd(l)===iso);
+    const before=lessons.filter(l=>dd(l)&&dd(l)<iso).sort((a,b)=>dd(b).localeCompare(dd(a))||compareLessons(b,a));
+    const last=before[0];
+    const next=lessons.find(l=>!(l.done&&l.done[c]));
+    const memo=g.notes&&g.notes[iso]&&g.notes[iso][c];
+    const ttl=l=>`<b>${escapeHtml(String(l.no))}차시</b> ${escapeHtml(l.title)}`;
+    return `<div class="today-card ${doneHere.length?'done':''}" style="--shade:${dc}">
+      <div class="tc-period" style="${dark?'color:#fff':''}">${it.p?`${it.p}<small>교시</small>`:'<small>시간표 외</small>'}</div>
+      <div class="tc-main">
+        <div class="tc-class">${escapeHtml(colLabel(g,c))}<small>${escapeHtml(g.name)} ${escapeHtml(c)}</small></div>
+        ${doneHere.length?`<div class="tc-line tc-done"><span class="k">✓ 한 차시</span>${doneHere.map(ttl).join(', ')}</div>`
+          :next?`<div class="tc-line"><span class="k">이번 차시</span>${ttl(next)}</div>`:`<div class="tc-line"><span class="k">이번 차시</span>${lessons.length?'모든 차시를 마쳤어요 🎉':'등록된 차시가 없어요'}</div>`}
+        <div class="tc-line"><span class="k">지난 시간</span>${last?`${ttl(last)} <span class="small-note">(${shortDate(dd(last))})</span>`:'<span class="small-note">기록 없음</span>'}</div>
+        ${memo?`<div class="tc-line tc-memo">📝 ${escapeHtml(memo)}</div>`:''}
+      </div>
+      <div class="tc-actions">
+        ${!doneHere.length&&next?`<button type="button" class="btn primary" data-quick-done="${escapeHtml(it.key)}" data-lesson="${escapeHtml(next.id)}">✓ ${escapeHtml(String(next.no))}차시 완료</button>`:''}
+        <button type="button" class="btn" data-open-cell="${escapeHtml(it.key)}">기록·메모</button>
+      </div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('[data-quick-done]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.quickDone,gid=k.slice(0,k.indexOf('|')),c=k.slice(k.indexOf('|')+1);
+    const next=JSON.parse(JSON.stringify(state));
+    const g=next.grades.find(x=>x.id===gid);const l=g&&g.lessons.find(x=>x.id===b.dataset.lesson);if(!l)return;
+    l.done=l.done||{};l.doneDates=l.doneDates||{};l.done[c]=true;l.doneDates[c]=iso;
+    try{persistState(next);state=next;render();showSaveToast();}catch(e){alert('저장에 실패했어요: '+e.message);}
+  }));
+  list.querySelectorAll('[data-open-cell]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.openCell;openCellDialog(iso,k.slice(0,k.indexOf('|')),k.slice(k.indexOf('|')+1));}));
+}
+function moveSchoolDay(step){let d=addDays(todayAnchor,step);while(d.getDay()===0||d.getDay()===6)d=addDays(d,step);todayAnchor=d;renderTodayView();}
+document.getElementById('dayPrev').addEventListener('click',()=>moveSchoolDay(-1));
+document.getElementById('dayNext').addEventListener('click',()=>moveSchoolDay(1));
+document.getElementById('dayToday').addEventListener('click',()=>{todayAnchor=new Date();renderTodayView();});
 
 // events
 document.getElementById('addLessonBtn').addEventListener('click',openLessonDialog);
