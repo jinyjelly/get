@@ -212,14 +212,25 @@
 .tc-class small{font-size:13px;color:var(--muted);font-weight:700;margin-left:4px}
 .tc-line{font-size:14px;margin-top:5px;line-height:1.45}
 .tc-line .k{display:inline-block;min-width:62px;color:var(--muted);font-weight:700;font-size:12px}
+.tc-last{font-size:13px;color:#64748b}
+.tc-last b{font-weight:700}
+.tc-now{font-size:17px;margin-top:7px}
+.tc-now .k{color:var(--primary);font-size:13px}
 .tc-done{color:#15803d;font-weight:800}
+.tc-done .k{color:#15803d}
 .tc-memo{font-weight:700;color:#1e293b}
 .tc-actions{display:flex;flex-direction:column;gap:6px;justify-content:center;flex:0 0 auto}
+.tc-row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tc-row .tc-now{margin-top:0;flex:1;min-width:0}
+.tc-select{flex:1;min-width:0;max-width:100%;border:1px solid #c7d2fe;background:var(--primary-soft);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;font-weight:700;color:#1e1b4b}
+.tc-memo-input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.tc-memo-input:focus,.tc-select:focus{outline:none;border-color:#a5b4fc;box-shadow:0 0 0 3px #eef2ff}
+.tc-undo{font-size:13px;color:var(--muted);padding:6px 9px}
 .tc-actions .btn{white-space:nowrap}
 .today-empty{text-align:center;color:var(--muted);padding:34px 12px;border:1px dashed var(--line);border-radius:14px;background:#fff;font-size:15px}
 .today-empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
-@media (max-width:520px){.today-card{flex-wrap:wrap}.tc-actions{flex-direction:row;width:100%}.tc-actions .btn{flex:1}}
-@media (min-width:700px){.tc-line{font-size:16px}.tc-line .k{font-size:14px;min-width:72px}}
+@media (max-width:520px){.tc-period{min-width:52px;font-size:17px}.tc-select{font-size:15px}.tc-row .btn.primary{flex:1 0 100%}}
+@media (min-width:700px){.tc-line{font-size:16px}.tc-line .k{font-size:14px;min-width:72px}.tc-last{font-size:14px}.tc-now{font-size:20px}}
 .date-table tr.holiday td{background:#f3f4f6}
 .date-table tr.holiday .date-cell{background:transparent}
 .date-table tr.holiday .date-btn{color:#dc2626}
@@ -382,7 +393,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
         <button type="button" class="btn" id="dayToday">오늘</button>
       </div>
       <div id="todayList" class="today-list"></div>
-      <p class="small-note" style="margin-top:10px"><b>✓ 완료</b>를 누르면 그 차시가 이 날짜로 기록돼요. <b>기록·메모</b>에서 다른 차시를 고르거나 메모를 남길 수 있어요.</p>
+      <p class="small-note" style="margin-top:10px">예정 차시가 자동으로 골라져 있어요. 다른 차시를 했으면 바꿔서 <b>완료하기</b>를 누르세요. 차시가 아닌 수업(평가, 자습 등)은 <b>직접 기록</b>에 적고 저장하세요.</p>
     </section>
   </div>
 
@@ -1756,29 +1767,40 @@ function renderTodayView(){
     const next=lessons.find(l=>!(l.done&&l.done[c]));
     const memo=g.notes&&g.notes[iso]&&g.notes[iso][c];
     const ttl=l=>`<b>${escapeHtml(String(l.no))}차시</b> ${escapeHtml(l.title)}`;
+    const opts=lessons.map(l=>{const d=dd(l);return `<option value="${escapeHtml(l.id)}" ${next&&l.id===next.id?'selected':''}>${escapeHtml(String(l.no))}차시 ${escapeHtml(l.title)}${d?` (${shortDate(d)} 완료)`:''}</option>`;}).join('');
+    const k=escapeHtml(it.key);
     return `<div class="today-card ${doneHere.length?'done':''}" style="--shade:${dc}">
       <div class="tc-period" style="${dark?'color:#fff':''}">${it.p?`${it.p}<small>교시</small>`:'<small>시간표 외</small>'}</div>
       <div class="tc-main">
         <div class="tc-class">${escapeHtml(colLabel(g,c))}<small>${escapeHtml(g.name)} ${escapeHtml(c)}</small></div>
-        ${doneHere.length?`<div class="tc-line tc-done"><span class="k">✓ 한 차시</span>${doneHere.map(ttl).join(', ')}</div>`
-          :next?`<div class="tc-line"><span class="k">이번 차시</span>${ttl(next)}</div>`:`<div class="tc-line"><span class="k">이번 차시</span>${lessons.length?'모든 차시를 마쳤어요 🎉':'등록된 차시가 없어요'}</div>`}
-        <div class="tc-line"><span class="k">지난 시간</span>${last?`${ttl(last)} <span class="small-note">(${shortDate(dd(last))})</span>`:'<span class="small-note">기록 없음</span>'}</div>
-        ${memo?`<div class="tc-line tc-memo">📝 ${escapeHtml(memo)}</div>`:''}
-      </div>
-      <div class="tc-actions">
-        ${!doneHere.length&&next?`<button type="button" class="btn primary" data-quick-done="${escapeHtml(it.key)}" data-lesson="${escapeHtml(next.id)}">✓ ${escapeHtml(String(next.no))}차시 완료</button>`:''}
-        <button type="button" class="btn" data-open-cell="${escapeHtml(it.key)}">기록·메모</button>
+        ${doneHere.length
+          ?doneHere.map(l=>`<div class="tc-row"><div class="tc-now tc-done">✓ ${ttl(l)}</div><button type="button" class="btn ghost tc-undo" data-undo="${k}" data-lesson="${escapeHtml(l.id)}">되돌리기</button></div>`).join('')
+          :lessons.length
+            ?`<div class="tc-row"><select class="tc-select" data-pick="${k}" aria-label="이번 시간 차시 고르기">${opts}</select><button type="button" class="btn primary" data-quick-done="${k}">완료하기</button></div>`
+            :`<div class="tc-row small-note">등록된 차시가 없어요. 아래에 직접 기록할 수 있어요.</div>`}
+        <div class="tc-row"><input type="text" class="tc-memo-input" data-memo="${k}" value="${escapeHtml(memo||'')}" maxlength="80" placeholder="✏️ 직접 기록 (예: 수행평가, 자습, 단원평가 안내)"><button type="button" class="btn" data-memo-save="${k}">저장</button></div>
       </div>
     </div>`;
   }).join('');
+  const splitKey=k=>[k.slice(0,k.indexOf('|')),k.slice(k.indexOf('|')+1)];
+  const saveToday=mut=>{const next=JSON.parse(JSON.stringify(state));mut(next);try{persistState(next);state=next;render();showSaveToast();}catch(e){alert('저장에 실패했어요: '+e.message);}};
   list.querySelectorAll('[data-quick-done]').forEach(b=>b.addEventListener('click',()=>{
-    const k=b.dataset.quickDone,gid=k.slice(0,k.indexOf('|')),c=k.slice(k.indexOf('|')+1);
-    const next=JSON.parse(JSON.stringify(state));
-    const g=next.grades.find(x=>x.id===gid);const l=g&&g.lessons.find(x=>x.id===b.dataset.lesson);if(!l)return;
-    l.done=l.done||{};l.doneDates=l.doneDates||{};l.done[c]=true;l.doneDates[c]=iso;
-    try{persistState(next);state=next;render();showSaveToast();}catch(e){alert('저장에 실패했어요: '+e.message);}
+    const [gid,c]=splitKey(b.dataset.quickDone);
+    const lid=b.parentElement.querySelector('[data-pick]').value;
+    saveToday(n=>{const l=n.grades.find(x=>x.id===gid)?.lessons.find(x=>x.id===lid);if(!l)return;l.done=l.done||{};l.doneDates=l.doneDates||{};l.done[c]=true;l.doneDates[c]=iso;});
   }));
-  list.querySelectorAll('[data-open-cell]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.openCell;openCellDialog(iso,k.slice(0,k.indexOf('|')),k.slice(k.indexOf('|')+1));}));
+  list.querySelectorAll('[data-undo]').forEach(b=>b.addEventListener('click',()=>{
+    const [gid,c]=splitKey(b.dataset.undo);
+    saveToday(n=>{const l=n.grades.find(x=>x.id===gid)?.lessons.find(x=>x.id===b.dataset.lesson);if(!l)return;if(l.done)delete l.done[c];if(l.doneDates)delete l.doneDates[c];});
+  }));
+  const saveMemo=input=>{
+    const [gid,c]=splitKey(input.dataset.memo),val=input.value.trim();
+    const g=state.grades.find(x=>x.id===gid);const cur=(g&&g.notes&&g.notes[iso]&&g.notes[iso][c])||'';
+    if(val===cur)return;
+    saveToday(n=>{const gg=n.grades.find(x=>x.id===gid);gg.notes=gg.notes||{};if(val){gg.notes[iso]=gg.notes[iso]||{};gg.notes[iso][c]=val;}else if(gg.notes[iso]){delete gg.notes[iso][c];if(!Object.keys(gg.notes[iso]).length)delete gg.notes[iso];}});
+  };
+  list.querySelectorAll('[data-memo-save]').forEach(b=>b.addEventListener('click',()=>saveMemo(b.parentElement.querySelector('[data-memo]'))));
+  list.querySelectorAll('[data-memo]').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveMemo(i);}}));
 }
 function moveSchoolDay(step){let d=addDays(todayAnchor,step);while(d.getDay()===0||d.getDay()===6)d=addDays(d,step);todayAnchor=d;renderTodayView();}
 document.getElementById('dayPrev').addEventListener('click',()=>moveSchoolDay(-1));
