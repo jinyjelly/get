@@ -202,6 +202,30 @@
 @keyframes lessonFlash{0%{box-shadow:0 0 0 3px #a5b4fc}100%{box-shadow:var(--shadow)}}
 .lesson.flash{animation:lessonFlash 2s ease-out}
 [hidden]{display:none!important}
+.date-table tr.holiday td{background:#f3f4f6}
+.date-table tr.holiday .date-cell{background:transparent}
+.date-table tr.holiday .date-btn{color:#dc2626}
+.hol-label{font-size:11px;font-weight:800;color:#dc2626;margin-top:3px;white-space:normal;max-width:130px;line-height:1.3}
+.hol-label.school{color:#c2410c}
+.hol-list{display:grid;gap:6px;max-height:220px;overflow:auto}
+.hol-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px;background:#fff}
+.hol-item .d{font-weight:800;white-space:nowrap}
+.hol-item .n{flex:1;min-width:0}
+.hol-add{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hol-add input{border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;min-width:0}
+.hol-add .full{grid-column:1/-1}
+.pub-list{font-size:13px;color:#475569;line-height:1.8;columns:2}
+@media (max-width:520px){.pub-list{columns:1}}
+.term-bar{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.term-label{font-size:18px}
+#termSelect{border:1px solid #c7d2fe;background:var(--primary-soft);color:#3730a3;font-weight:800;border-radius:12px;padding:9px 12px;font-size:15px;max-width:100%}
+.term-bar .btn{padding:8px 11px}
+.term-section{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbff;margin-bottom:10px}
+.term-section h3{font-size:15px;margin:0 0 8px}
+.term-section label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:7px;cursor:pointer}
+.term-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.term-row input[type=text]{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+@media (min-width:700px){#termSelect{font-size:16px}}
 .icon-btn{white-space:nowrap;flex:0 0 auto}
 .view-switch{display:inline-flex;background:#e9ecf5;border-radius:12px;padding:3px;margin-top:12px}
 .view-switch button{border:0;background:transparent;padding:8px 14px;border-radius:10px;font-weight:800;color:#64748b}
@@ -223,7 +247,7 @@
 .date-table tr.today .date-col{color:var(--primary);background:#f5f7ff}
 .date-table tr.week-start td,.date-table tr.week-start th{border-top:2px solid #cbd5e1}
 .date-table td{height:1px}
-.date-cell{display:block;height:100%;width:100%;min-width:112px;max-width:210px;min-height:56px;border:0;background:#fff;text-align:left;padding:6px 7px;cursor:pointer;color:inherit}
+.date-cell{display:block;height:100%;width:100%;min-width:112px;min-height:56px;border:0;background:#fff;text-align:left;padding:6px 7px;cursor:pointer;color:inherit}
 .date-cell:hover{background:#f8fafc}
 .date-table td{padding:3px}
 .date-table th,.date-table td{border-bottom-color:#d9dee7}
@@ -266,6 +290,12 @@
 .tt-table select{width:100%;min-width:70px;border:1px solid #dbe3ef;border-radius:7px;padding:5px 2px;background:#fff;font-size:13px}
 .tt-table select.filled{background:var(--primary-soft);border-color:#c7d2fe;color:#3730a3;font-weight:800}
 #timetableDialog{max-width:760px}
+.col-btn{border:0;background:transparent;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:2px 8px;border-radius:7px;width:100%}
+.col-btn:hover{background:#e2e8f0;color:var(--primary)}
+.newyear-steps{display:grid;gap:10px;margin:6px 0 4px}
+.newyear-step{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbff}
+.newyear-step b{display:block;margin-bottom:6px}
+.newyear-step label{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:6px;cursor:pointer}
 .date-btn{border:0;background:transparent;padding:0;text-align:left;font:inherit;font-weight:800;color:inherit;cursor:pointer;display:block;width:100%}
 .date-btn:hover{color:var(--primary)}
 .day-tag{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:5px;padding:1px 5px;vertical-align:2px}
@@ -304,6 +334,11 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
   </div>
 
 
+  <div class="term-bar">
+    <label for="termSelect" class="term-label">📅</label>
+    <select id="termSelect" aria-label="학기 선택"></select>
+    <button type="button" class="btn" id="openTermDialog">학기 관리</button>
+  </div>
   <div class="view-switch" role="tablist" aria-label="보기 방식">
     <button type="button" data-view="lesson">차시별</button>
     <button type="button" data-view="date">반별 날짜표</button>
@@ -313,7 +348,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
     <section class="section-card">
       <div class="section-head">
         <span class="section-title">반별 날짜표</span>
-        <div class="toolbar"><button type="button" class="btn" id="openColor">🎨 색</button><button type="button" class="btn" id="openTimetable">🗓 시간표 설정</button></div>
+        <div class="toolbar"><button type="button" class="btn" id="openHoliday">🏖 휴일</button><button type="button" class="btn" id="openColor">🎨 색</button><button type="button" class="btn" id="openTimetable">🗓 시간표 설정</button></div>
       </div>
       <div class="range-bar">
         <button type="button" class="btn" id="rangePrev" aria-label="이전">◀</button>
@@ -324,8 +359,9 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
       </div>
       <p class="small-note" id="ttHint" hidden>🗓 <b>시간표 설정</b>에서 요일별 교시를 정해 두면 수업 있는 날과 교시가 표에 자동으로 표시돼요.</p>
       <div class="date-table-wrap"><table class="date-table" id="dateTable"></table></div>
+      <p class="small-note" id="hiddenColsNote" hidden style="margin-top:6px"></p>
       <div class="legend" id="dayLegend"></div>
-      <p class="small-note" style="margin-top:6px"><b>날짜</b>를 누르면 그날만 시간표를 바꿀 수 있어요(교환·보강·행사). <b>칸</b>을 누르면 그날 한 차시를 체크하거나 메모를 남겨요. 차시별 화면의 완료 체크와 서로 연결돼 있어요.</p>
+      <p class="small-note" style="margin-top:6px"><b>반 이름</b>을 누르면 이름을 바꾸거나 삭제할 수 있어요. <b>날짜</b>를 누르면 그날만 시간표를 바꾸거나 학교 휴일로 정할 수 있어요. <b>칸</b>을 누르면 그날 한 차시를 체크하거나 메모를 남겨요. 차시별 화면의 완료 체크와 서로 연결돼 있어요.</p>
     </section>
   </div>
 
@@ -405,7 +441,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
     <div class="tt-new-box" id="ttNewBox" hidden>
       <input type="date" id="ttNewFrom" aria-label="새 시간표 적용 시작일">
       <button type="button" class="btn primary" id="ttNewConfirm">이 날짜부터 적용</button>
-      <span class="small-note">선택한 날짜부터 새 시간표가 쓰여요. 그 전 날짜는 이전 시간표 그대로예요. 지금 보고 있는 시간표를 복사해서 시작해요.</span>
+      <span class="small-note">2학기 시작처럼 시간표가 바뀌는 날을 골라요. 선택한 날짜부터 새 시간표가 쓰여요. 그 전 날짜는 이전 시간표 그대로예요. 지금 보고 있는 시간표를 복사해서 시작해요.</span>
     </div>
     <div class="field" style="display:flex;align-items:center;gap:8px">
       <label for="ttPeriods" style="margin:0">하루 교시 수</label>
@@ -430,7 +466,8 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
     </div>
     <div class="tt-wrap"><table class="tt-table" id="dayTable"></table></div>
     <div class="modal-actions" style="flex-wrap:wrap">
-      <button type="button" class="btn" id="dayNoClass" style="margin-right:auto">이날 수업 없음</button>
+      <button type="button" class="btn" id="dayNoClass">이날 수업 없음</button>
+      <button type="button" class="btn" id="daySchoolHol" style="margin-right:auto">🏫 학교 휴일로</button>
       <button type="button" class="btn" id="dayReset">기본 시간표로</button>
       <button type="button" class="btn" id="dayCancel">취소</button>
       <button type="button" class="btn primary" id="daySave">저장</button>
@@ -447,6 +484,57 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
       <button type="button" class="btn" id="resetColors" style="margin-right:auto">기본 색으로</button>
       <button type="button" class="btn primary" id="closeColor">완료</button>
     </div>
+  </div>
+</dialog>
+
+<dialog id="termDialog">
+  <div class="modal">
+    <h2>📅 학기 관리</h2>
+    <div class="term-section">
+      <h3>지금 학기</h3>
+      <div class="term-row">
+        <input type="text" id="termNameInput" maxlength="40" aria-label="학기 이름">
+        <button type="button" class="btn" id="saveTermName">이름 저장</button>
+        <button type="button" class="btn danger" id="deleteTerm">이 학기 삭제</button>
+      </div>
+    </div>
+    <div class="term-section">
+      <h3>+ 새 학기 만들기</h3>
+      <div class="term-row">
+        <input type="text" id="newTermName" maxlength="40" placeholder="예: 2027학년도 1학기" aria-label="새 학기 이름">
+      </div>
+      <label class="chk"><input type="checkbox" id="ntCopyLessons" checked><span>지금 학기의 학년·반·차시 목록 가져오기 <small class="small-note">— 진도 체크·날짜·메모는 비워진 채로 시작해요</small></span></label>
+      <label class="chk"><input type="checkbox" id="ntCopyTimetable"><span>지금 학기의 시간표도 가져오기 <small class="small-note">— 시간표가 그대로일 때만 체크하세요</small></span></label>
+      <div style="margin-top:10px"><button type="button" class="btn primary" id="createTerm">새 학기 만들기</button></div>
+    </div>
+    <p class="small-note">지난 학기 기록은 그대로 남아 있어서, 위쪽 학기 선택에서 언제든 다시 볼 수 있어요.</p>
+    <p id="termError" class="small-note" style="display:none;color:#b91c1c;font-weight:700"></p>
+    <div class="modal-actions"><button type="button" class="btn" id="closeTerm">닫기</button></div>
+  </div>
+</dialog>
+
+<dialog id="holidayDialog">
+  <div class="modal">
+    <h2>🏖 휴일</h2>
+    <div class="term-section">
+      <h3>🏫 학교 휴일 (재량휴업일·개교기념일 등)</h3>
+      <div class="hol-add">
+        <input type="date" id="holStart" aria-label="시작일">
+        <input type="date" id="holEnd" aria-label="끝나는 날 (선택)" title="여러 날이면 끝나는 날도 골라요">
+        <input type="text" id="holName" class="full" maxlength="30" placeholder="이름 (예: 재량휴업일, 개교기념일, 체험학습)">
+        <button type="button" class="btn primary full" id="addHoliday">학교 휴일 추가</button>
+      </div>
+      <div class="small-note" style="margin:6px 0 8px">하루면 시작일만, 여러 날이면 끝나는 날도 골라요. 주말은 빼고 추가돼요.</div>
+      <div class="hol-list" id="schoolHolList"></div>
+    </div>
+    <details class="term-section">
+      <summary style="cursor:pointer;font-weight:800">🎌 공휴일 보기 (자동으로 표시돼요)</summary>
+      <div class="range-bar" style="margin:10px 0 6px"><button type="button" class="btn" id="pubPrev">◀</button><span class="range-label" id="pubYear"></span><button type="button" class="btn" id="pubNext">▶</button></div>
+      <div class="pub-list" id="pubList"></div>
+      <p class="small-note" style="margin-top:8px">대체공휴일까지 자동으로 계산해요. 선거일 같은 임시공휴일이 새로 생기면 위의 학교 휴일에 추가해 주세요.</p>
+    </details>
+    <p id="holError" class="small-note" style="display:none;color:#b91c1c;font-weight:700"></p>
+    <div class="modal-actions"><button type="button" class="btn primary" id="closeHoliday">닫기</button></div>
   </div>
 </dialog>
 
@@ -561,6 +649,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
       <button class="btn" id="exportBtn">백업 파일 내보내기</button>
       <button class="btn" id="importBtn">백업 파일 불러오기</button>
       <input type="file" id="importInput" accept="application/json" hidden />
+      <button class="btn" id="openTermFromSettings">📅 학기 관리</button>
       <button class="btn danger" id="resetBtn">전체 초기화</button>
     </div>
     <p class="small-note" style="margin-top:12px">기록은 이 컴퓨터의 브라우저에만 저장됩니다. 브라우저 기록을 지우면 함께 사라질 수 있으니 가끔 백업 파일을 내보내 두세요. (백업 파일에는 첨부파일이 포함되지 않아요.)</p>
@@ -571,8 +660,10 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 <script>
 const STORAGE_KEY = 'lessonTracker_v1';
 const GRADE_KEY = 'lessonTracker_currentGrade_v1';
+const TERM_KEY = 'lessonTracker_currentTerm_v1';
 let currentGradeId = localStorage.getItem(GRADE_KEY) || '';
-let state = loadState();
+let root = loadRoot();          // 전체 저장 데이터 {terms:[...]}
+let state = pickTerm();         // 지금 보고 있는 학기
 let editingLessonId = null;
 let resourceLessonId = null;
 let highlightLessonId = null;
@@ -580,6 +671,38 @@ let highlightLessonId = null;
 function newGrade(name){ return {id:uid(),name,classes:['1반','2반','3반'],lessons:[]}; }
 function defaultState(){
   return { grades:[newGrade('1학년'),newGrade('2학년'),newGrade('3학년')] };
+}
+// 학기 이름 자동 제안: 3~7월 1학기, 8~12월 2학기, 1~2월은 전년도 2학기
+function currentTermName(d=new Date()){const m=d.getMonth()+1;return m>=3&&m<=7?`${d.getFullYear()}학년도 1학기`:`${m<=2?d.getFullYear()-1:d.getFullYear()}학년도 2학기`;}
+function nextTermName(name){const m=/(\d{4})학년도\s*([12])학기/.exec(name||'');if(!m)return '';return m[2]==='1'?`${m[1]}학년도 2학기`:`${Number(m[1])+1}학년도 1학기`;}
+function defaultTerm(name){return {id:uid(),name:name||currentTermName(),...defaultState()};}
+function migrateRoot(data){
+  if(!data||typeof data!=='object')return null;
+  if(Array.isArray(data.terms)&&data.terms.length){
+    data.terms=data.terms.map(t=>{const m=migrateState(t)||defaultState();m.id=t.id||uid();m.name=t.name||currentTermName();return m;});
+    return data;
+  }
+  const t=migrateState(data);if(!t)return null;
+  t.id=uid();t.name=currentTermName();
+  return {terms:[t]};
+}
+function loadRoot(){
+  try{const raw=localStorage.getItem(STORAGE_KEY);return (raw&&migrateRoot(JSON.parse(raw)))||{terms:[defaultTerm()]};}
+  catch(e){return {terms:[defaultTerm()]};}
+}
+function pickTerm(){const id=localStorage.getItem(TERM_KEY);return root.terms.find(t=>t.id===id)||root.terms[root.terms.length-1];}
+function selectTerm(id){
+  const t=root.terms.find(x=>x.id===id);if(!t)return;
+  state=t;try{localStorage.setItem(TERM_KEY,id);}catch(e){}
+  expandedLessons.clear();rangeAnchor=termAnchor(t);render();
+}
+// 지난 학기를 고르면 날짜표가 그 학기 마지막 기록 근처를 보여줘요.
+function termAnchor(t){
+  let last='';
+  t.grades.forEach(g=>{g.lessons.forEach(l=>Object.values(l.doneDates||{}).forEach(d=>{if(d>last)last=d;}));Object.keys(g.notes||{}).forEach(d=>{if(d>last)last=d;});});
+  const today=todayLocal();
+  if(last&&last<today&&(parseIso(today)-parseIso(last))>30*86400000)return parseIso(last);
+  return new Date();
 }
 // 예전 형식(classes/lessons만 있는 데이터)을 학년 형식으로 바꿔줍니다.
 function migrateState(data){
@@ -596,12 +719,6 @@ function migrateState(data){
     return { grades:[{id:'legacy',name:'1학년',classes:data.classes,lessons:data.lessons}] };
   }
   return null;
-}
-function loadState(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return (raw && migrateState(JSON.parse(raw))) || defaultState();
-  }catch(e){ return defaultState(); }
 }
 // 현재 선택된 학년
 function G(s=state){ return s.grades.find(g=>g.id===currentGradeId) || s.grades[0]; }
@@ -665,7 +782,13 @@ function normalizeUrl(url){
 
 const VIEW_KEY='lessonTracker_view_v1';
 let currentView=localStorage.getItem(VIEW_KEY)==='date'?'date':'lesson';
+function renderTermSelect(){
+  const sel=document.getElementById('termSelect');
+  sel.innerHTML=root.terms.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+  sel.value=state.id;
+}
 function render(){
+  renderTermSelect();
   const dv=currentView==='date';
   document.getElementById('dateView').hidden=!dv;
   document.getElementById('lessonView').hidden=dv;
@@ -696,7 +819,7 @@ function openClassDialog(mode,index=-1){
 let selectedClassIndex=-1;
 function openClassMenu(index){
   selectedClassIndex=index;
-  document.getElementById('classMenuTitle').textContent=G().classes[index]+' 관리';
+  document.getElementById('classMenuTitle').textContent=`${G().name} ${G().classes[index]} 관리`;
   document.getElementById('classMenuDialog').showModal();
 }
 function renderClasses(){
@@ -1116,6 +1239,79 @@ function renderDayColorRows(){
 document.getElementById('openColor').addEventListener('click',()=>{renderDayColorRows();document.getElementById('colorDialog').showModal();});
 document.getElementById('closeColor').addEventListener('click',()=>document.getElementById('colorDialog').close());
 document.getElementById('resetColors').addEventListener('click',()=>setDayColor(0,null));
+// ================= 공휴일·학교 휴일 =================
+// 설날·부처님오신날·추석 (음력 → 양력)
+const LUNAR_HOL={2025:['2025-01-29','2025-05-05','2025-10-06'],2026:['2026-02-17','2026-05-24','2026-09-25'],2027:['2027-02-07','2027-05-13','2027-09-15'],2028:['2028-01-27','2028-05-02','2028-10-03'],2029:['2029-02-13','2029-05-20','2029-09-22'],2030:['2030-02-03','2030-05-09','2030-09-12']};
+const EXTRA_HOL={'2025-01-27':'임시공휴일','2025-06-03':'대통령선거','2026-06-03':'지방선거'};
+const holCache={};
+function publicHolidays(y){
+  if(holCache[y])return holCache[y];
+  const names={},subOK={},lunarBlock=[];
+  const add=(iso,n,kind)=>{(names[iso]=names[iso]||[]).push(n);if(kind)(subOK[iso]=subOK[iso]||[]).push(kind);};
+  const md=(m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  add(md(1,1),'신정');add(md(3,1),'삼일절','fixed');add(md(5,5),'어린이날','fixed');add(md(6,6),'현충일');
+  add(md(8,15),'광복절','fixed');add(md(10,3),'개천절','fixed');add(md(10,9),'한글날','fixed');add(md(12,25),'성탄절','fixed');
+  if(y>=2026){add(md(5,1),'노동절','fixed');add(md(7,17),'제헌절','fixed');}
+  const L=LUNAR_HOL[y];
+  if(L){
+    [[L[0],'설날'],[L[2],'추석']].forEach(([iso,n])=>{const d=parseIso(iso),blk=[-1,0,1].map(k=>isoOf(addDays(d,k)));blk.forEach((x,i)=>add(x,i===1?n:`${n} 연휴`,'lunar'));lunarBlock.push(blk);});
+    add(L[1],'부처님오신날','fixed');
+  }
+  for(const [k,v] of Object.entries(EXTRA_HOL))if(k.startsWith(y+'-'))add(k,v);
+  // 대체공휴일 계산
+  const isHol=iso=>!!names[iso];
+  const subs=[];
+  Object.keys(names).sort().forEach(iso=>{
+    const w=parseIso(iso).getDay(),kinds=subOK[iso]||[];
+    const overlap=names[iso].length>1;
+    if(kinds.includes('fixed')&&(w===0||w===6||overlap))subs.push({iso,from:iso,label:names[iso].find((n,i)=>true)});
+    else if(kinds.includes('lunar')&&(w===0||overlap)){const blk=lunarBlock.find(b=>b.includes(iso));subs.push({iso,from:blk[2],label:names[iso].map(n=>n.replace(' 연휴','')).find(n=>n==='설날'||n==='추석')||names[iso][0].replace(' 연휴','')});}
+  });
+  subs.forEach(sb=>{let d=addDays(parseIso(sb.from),1);while(d.getDay()===0||d.getDay()===6||isHol(isoOf(d)))d=addDays(d,1);add(isoOf(d),`대체공휴일(${sb.label})`);});
+  const out={};for(const [k,v] of Object.entries(names))out[k]=[...new Set(v.map(n=>n.replace(' 연휴','')))].join('·');
+  return holCache[y]=out;
+}
+function publicHoliday(iso){return publicHolidays(Number(iso.slice(0,4)))[iso]||'';}
+function schoolHoliday(iso){return (root.schoolHolidays&&root.schoolHolidays[iso])||'';}
+function isHolidayDate(iso){return !!(publicHoliday(iso)||schoolHoliday(iso));}
+function setSchoolHolidays(mut){
+  const sh=JSON.parse(JSON.stringify(root.schoolHolidays||{}));mut(sh);
+  persistRoot({...root,schoolHolidays:sh});
+}
+let pubYear=new Date().getFullYear();
+function renderHolidayDialog(){
+  const sh=root.schoolHolidays||{};
+  const keys=Object.keys(sh).sort();
+  const el=document.getElementById('schoolHolList');
+  el.innerHTML=keys.length?keys.map(k=>`<div class="hol-item"><span class="d">${dateLabel(k)}</span><span class="n">${escapeHtml(sh[k])}</span><button type="button" class="resource-remove" data-del-hol="${k}" aria-label="삭제">🗑</button></div>`).join(''):'<div class="small-note">아직 추가한 학교 휴일이 없어요.</div>';
+  el.querySelectorAll('[data-del-hol]').forEach(b=>b.addEventListener('click',()=>{setSchoolHolidays(h=>delete h[b.dataset.delHol]);renderHolidayDialog();render();}));
+  document.getElementById('pubYear').textContent=`${pubYear}년`;
+  const ph=publicHolidays(pubYear);
+  document.getElementById('pubList').innerHTML=(LUNAR_HOL[pubYear]?'':'<div style="color:#b91c1c">이 해의 설날·추석·부처님오신날 날짜는 아직 들어 있지 않아요. 학교 휴일로 추가해 주세요.</div>')
+    +Object.keys(ph).sort().map(k=>`<div>${dateLabel(k)} ${escapeHtml(ph[k])}</div>`).join('');
+}
+document.getElementById('openHoliday').addEventListener('click',()=>{
+  document.getElementById('holStart').value='';document.getElementById('holEnd').value='';document.getElementById('holName').value='';
+  document.getElementById('holError').style.display='none';
+  pubYear=rangeAnchor.getFullYear();
+  renderHolidayDialog();document.getElementById('holidayDialog').showModal();
+});
+document.getElementById('closeHoliday').addEventListener('click',()=>document.getElementById('holidayDialog').close());
+document.getElementById('pubPrev').addEventListener('click',()=>{pubYear--;renderHolidayDialog();});
+document.getElementById('pubNext').addEventListener('click',()=>{pubYear++;renderHolidayDialog();});
+document.getElementById('addHoliday').addEventListener('click',()=>{
+  const err=document.getElementById('holError');err.style.display='none';
+  const a=document.getElementById('holStart').value,b=document.getElementById('holEnd').value||a;
+  const name=document.getElementById('holName').value.trim()||'학교 휴일';
+  if(!a){err.textContent='날짜를 골라 주세요.';err.style.display='block';return;}
+  if(b<a){err.textContent='끝나는 날이 시작일보다 빨라요.';err.style.display='block';return;}
+  const days=[];for(let d=parseIso(a);isoOf(d)<=b;d=addDays(d,1)){const w=d.getDay();if((w!==0&&w!==6)||a===b)days.push(isoOf(d));if(days.length>60)break;}
+  try{setSchoolHolidays(h=>days.forEach(x=>h[x]=name));}catch(e){err.textContent='저장하지 못했어요: '+e.message;err.style.display='block';return;}
+  document.getElementById('holStart').value='';document.getElementById('holEnd').value='';document.getElementById('holName').value='';
+  renderHolidayDialog();render();showSaveToast();
+});
+
+let hiddenCols=0;
 function renderDateView(){
   document.getElementById('dayLegend').innerHTML=[1,2,3,4,5].map(w=>`<span class="lg-day" style="--shade:${dayColor(w)}">${DAY_NAMES[w]}</span>`).join('')+'<span class="lg-text">요일별 수업 있는 시간</span>';
   const cols=allCols();
@@ -1143,16 +1339,30 @@ function renderDateView(){
     const weekday=w>=1&&w<=5;
     if(weekday||hasAny(iso)||(dayOverride(state,iso)&&Object.keys(dayOverride(state,iso).slots||{}).length))rows.push(iso);
   }
+  // 이 기간에 수업(시간표)이나 기록이 있는 반만 보여줘요. (학기마다 바뀌는 반 대응)
+  if(!ttEmpty){
+    const used=new Set();
+    rows.forEach(iso=>{
+      Object.values(daySlots(state,iso)).forEach(k=>used.add(k));
+      Object.keys(rec[iso]||{}).forEach(k=>used.add(k));
+      state.grades.forEach(g=>{const n=g.notes&&g.notes[iso];if(n)Object.keys(n).forEach(c=>used.add(classKey(g.id,c)));});
+    });
+    const filtered=cols.filter(x=>used.has(x.key));
+    hiddenCols=cols.length-filtered.length;
+    cols.length=0;cols.push(...filtered);
+  }else hiddenCols=0;
+  document.getElementById('hiddenColsNote').hidden=!hiddenCols;
+  document.getElementById('hiddenColsNote').textContent=`이 기간에 수업이 없는 반 ${hiddenCols}개는 숨겼어요. (시간표에 넣으면 다시 보여요)`;
   const table=document.getElementById('dateTable');
-  if(!cols.length){table.innerHTML='<tbody><tr><td class="empty" style="border:0">반이 없어요. 차시별 화면에서 반을 추가해 주세요.</td></tr></tbody>';return;}
-  const head=`<thead><tr><th class="date-col">날짜</th>${cols.map(x=>`<th>${escapeHtml(x.label)}</th>`).join('')}</tr></thead>`;
+  if(!cols.length){table.innerHTML=`<tbody><tr><td class="empty" style="border:0">${hiddenCols?'이 기간에는 시간표에 있는 수업이 없어요.':'반이 없어요. 차시별 화면에서 반을 추가해 주세요.'}</td></tr></tbody>`;return;}
+  const head=`<thead><tr><th class="date-col">날짜</th>${cols.map(x=>`<th><button type="button" class="col-btn" data-col-grade="${escapeHtml(x.g.id)}" data-col-class="${escapeHtml(x.c)}" title="눌러서 반 이름 바꾸기·삭제">${escapeHtml(x.label)}</button></th>`).join('')}</tr></thead>`;
   let prevWeek=null;
   const body=rows.map(iso=>{
     const d=parseIso(iso),w=d.getDay();
     const wk=isoOf(addDays(d,-((w+6)%7)));
     const weekStart=rangeMode==='month'&&prevWeek!==null&&wk!==prevWeek;prevWeek=wk;
     const cells=cols.map(x=>{
-      const info=ttEmpty?[]:schedInfo(iso,x.key);
+      const info=(ttEmpty||(isHolidayDate(iso)&&!dayOverride(state,iso)))?[]:schedInfo(iso,x.key);
       const ps=info.map(i=>i.p);
       const ls=((rec[iso]||{})[x.key]||[]).slice().sort(compareLessons);
       const memo=noteOf(iso,x.g,x.c);
@@ -1165,19 +1375,26 @@ function renderDateView(){
       return `<td><button type="button" class="${cls}" data-cell-date="${iso}" data-cell-grade="${escapeHtml(x.g.id)}" data-cell-class="${escapeHtml(x.c)}" aria-label="${escapeHtml(dateLabel(iso)+' '+x.label)}">${inner}</button></td>`;
     }).join('');
     const ov=dayOverride(state,iso);
-    const dateCell=`<button type="button" class="date-btn" data-day="${iso}" title="이날 시간표 바꾸기">${dateLabel(iso)}${ov?'<span class="day-tag">변경</span>':''}${ov&&ov.label?`<div class="day-label">${escapeHtml(ov.label)}</div>`:''}</button>`;
+    const ph=publicHoliday(iso),sh=schoolHoliday(iso);
+    const holTxt=(ph?`<div class="hol-label">🎌 ${escapeHtml(ph)}</div>`:'')+(sh?`<div class="hol-label school">🏫 ${escapeHtml(sh)}</div>`:'');
+    const dateCell=`<button type="button" class="date-btn" data-day="${iso}" title="이날 시간표 바꾸기">${dateLabel(iso)}${ov?'<span class="day-tag">변경</span>':''}${holTxt}${ov&&ov.label?`<div class="day-label">${escapeHtml(ov.label)}</div>`:''}</button>`;
+    const holRow=(ph||sh)&&!ov;
     const dc=dayColor(w);
-    return `<tr class="${iso===today?'today':''} ${weekStart?'week-start':''} ${isDark(dc)?'dark-shade':''}" style="--shade:${dc}"><th class="date-col" scope="row">${dateCell}</th>${cells}</tr>`;
+    return `<tr class="${iso===today?'today':''} ${weekStart?'week-start':''} ${isDark(dc)?'dark-shade':''} ${holRow?'holiday':''}" style="--shade:${dc}"><th class="date-col" scope="row">${dateCell}</th>${cells}</tr>`;
   }).join('');
   table.innerHTML=head+`<tbody>${body||`<tr><td colspan="${cols.length+1}" class="small-note" style="padding:20px;text-align:center">이 기간에는 수업이 없어요.</td></tr>`}</tbody>`;
   table.querySelectorAll('[data-cell-date]').forEach(b=>b.addEventListener('click',()=>openCellDialog(b.dataset.cellDate,b.dataset.cellGrade,b.dataset.cellClass)));
   table.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>openDayDialog(b.dataset.day)));
+  table.querySelectorAll('[data-col-grade]').forEach(b=>b.addEventListener('click',()=>{
+    currentGradeId=b.dataset.colGrade;try{localStorage.setItem(GRADE_KEY,currentGradeId);}catch(e){}
+    const idx=G().classes.indexOf(b.dataset.colClass);if(idx>=0)openClassMenu(idx);
+  }));
 }
 let cellCtx=null;
 function openCellDialog(date,gid,c){
   const g=state.grades.find(x=>x.id===gid);if(!g)return;
   cellCtx={date,gid,c};
-  const ps=schedPeriods(date,classKey(gid,c));
+  const ps=(isHolidayDate(date)&&!dayOverride(state,date))?[]:schedPeriods(date,classKey(gid,c));
   document.getElementById('cellTitle').textContent=`${dateLabel(date)} · ${colLabel(g,c)}`;
   document.getElementById('cellSub').textContent=`${g.name} ${c}`+(ps.length?` · 시간표 ${ps.join('·')}교시`:'');
   const lessons=[...g.lessons].sort(compareLessons);
@@ -1299,11 +1516,22 @@ function openDayDialog(date){
   document.getElementById('dayTitle').textContent=`${dateLabel(date)} 시간표`;
   document.getElementById('dayLabelInput').value=o&&o.label||'';
   renderDayTable(daySlots(state,date));
+  const sh=schoolHoliday(date);
+  document.getElementById('daySchoolHol').textContent=sh?'🏫 학교 휴일 해제':'🏫 학교 휴일로';
   document.getElementById('dayDialog').showModal();
 }
 document.getElementById('dayNoClass').addEventListener('click',()=>{renderDayTable({});if(!document.getElementById('dayLabelInput').value)document.getElementById('dayLabelInput').focus();});
 document.getElementById('dayReset').addEventListener('click',()=>{renderDayTable(baseDay(state,dayCtx));document.getElementById('dayLabelInput').value='';});
 document.getElementById('dayCancel').addEventListener('click',()=>document.getElementById('dayDialog').close());
+document.getElementById('daySchoolHol').addEventListener('click',()=>{
+  const date=dayCtx;if(!date)return;
+  const sh=schoolHoliday(date);
+  const name=document.getElementById('dayLabelInput').value.trim()||'학교 휴일';
+  try{setSchoolHolidays(h=>{if(sh)delete h[date];else h[date]=name;});}catch(e){alert('저장하지 못했어요: '+e.message);return;}
+  // 휴일로 만들 때 이날 시간표 변경 기록은 지워서 수업이 표시되지 않게 해요.
+  if(!sh&&dayOverride(state,date)){const next=JSON.parse(JSON.stringify(state));delete next.dayOverrides[date];persistState(next);state=next;}
+  document.getElementById('dayDialog').close();render();showSaveToast();
+});
 document.getElementById('daySave').addEventListener('click',()=>{
   const date=dayCtx;if(!date)return;
   const slots=readDaySlots(),base=baseDay(state,date);
@@ -1321,6 +1549,65 @@ document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',
 document.getElementById('rangePrev').addEventListener('click',()=>{rangeAnchor=rangeMode==='month'?new Date(rangeAnchor.getFullYear(),rangeAnchor.getMonth()-1,1):addDays(rangeAnchor,-7);renderDateView();});
 document.getElementById('rangeNext').addEventListener('click',()=>{rangeAnchor=rangeMode==='month'?new Date(rangeAnchor.getFullYear(),rangeAnchor.getMonth()+1,1):addDays(rangeAnchor,7);renderDateView();});
 document.getElementById('rangeToday').addEventListener('click',()=>{rangeAnchor=new Date();renderDateView();});
+
+// ================= 학기 관리 =================
+function openTermDialog(){
+  document.getElementById('termNameInput').value=state.name;
+  document.getElementById('newTermName').value=nextTermName(state.name);
+  document.getElementById('ntCopyLessons').checked=true;
+  document.getElementById('ntCopyTimetable').checked=false;
+  document.getElementById('deleteTerm').hidden=root.terms.length<=1;
+  document.getElementById('termError').style.display='none';
+  document.getElementById('termDialog').showModal();
+}
+function termError(msg){const el=document.getElementById('termError');el.textContent=msg;el.style.display='block';}
+document.getElementById('termSelect').addEventListener('change',e=>selectTerm(e.target.value));
+document.getElementById('openTermDialog').addEventListener('click',openTermDialog);
+document.getElementById('openTermFromSettings').addEventListener('click',()=>{document.getElementById('settingsDialog').close();openTermDialog();});
+document.getElementById('closeTerm').addEventListener('click',()=>document.getElementById('termDialog').close());
+document.getElementById('saveTermName').addEventListener('click',()=>{
+  const name=document.getElementById('termNameInput').value.trim();
+  if(!name)return termError('학기 이름을 입력해 주세요.');
+  if(root.terms.some(t=>t.name===name&&t.id!==state.id))return termError('같은 이름의 학기가 이미 있어요.');
+  const next=JSON.parse(JSON.stringify(state));next.name=name;
+  try{persistState(next);state=next;render();showSaveToast();document.getElementById('termError').style.display='none';}catch(e){termError('저장하지 못했어요: '+e.message);}
+});
+document.getElementById('createTerm').addEventListener('click',()=>{
+  const name=document.getElementById('newTermName').value.trim();
+  if(!name)return termError('새 학기 이름을 입력해 주세요.');
+  if(root.terms.some(t=>t.name===name))return termError('같은 이름의 학기가 이미 있어요.');
+  const copyLessons=document.getElementById('ntCopyLessons').checked;
+  const copyTT=document.getElementById('ntCopyTimetable').checked;
+  const src=JSON.parse(JSON.stringify(state));
+  const t={id:uid(),name,periods:src.periods,dayColors:src.dayColors};
+  if(copyLessons){
+    t.grades=src.grades.map(g=>({...g,notes:{},lessons:g.lessons.map(l=>({...l,done:{},doneDates:{}}))}));
+  }else t.grades=defaultState().grades;
+  if(copyTT&&src.timetables){
+    const cur=versionAt(src,todayLocal());
+    t.timetables=cur?[{from:'',slots:JSON.parse(JSON.stringify(cur.slots))}]:[];
+  }else t.timetables=[];
+  t.dayOverrides={};
+  try{
+    persistRoot({...root,terms:[...root.terms,t]});
+    selectTerm(t.id);
+    document.getElementById('termDialog').close();
+    showSaveToast();
+  }catch(e){termError('만들지 못했어요: '+e.message);}
+});
+document.getElementById('deleteTerm').addEventListener('click',()=>{
+  if(root.terms.length<=1)return;
+  const t=state;
+  document.getElementById('termDialog').close();
+  askDelete('학기 삭제',`‘${t.name}’을(를) 삭제할까요? 이 학기의 학년·반·차시·진도 기록·시간표가 모두 삭제돼요. 다른 학기는 그대로예요. 지우기 전에 설정에서 백업 파일을 받아 두면 안전해요.`,async()=>{
+    const files=t.grades.flatMap(g=>g.lessons.flatMap(l=>(l.resources||[]).filter(r=>r.type==='file')));
+    const rest=root.terms.filter(x=>x.id!==t.id);
+    persistRoot({...root,terms:rest});
+    selectTerm(rest[rest.length-1].id);
+    for(const r of files)await deleteFileResource(r);
+    showSaveToast();
+  });
+});
 
 // events
 document.getElementById('addLessonBtn').addEventListener('click',openLessonDialog);
@@ -1431,30 +1718,41 @@ document.getElementById('editLessonFromResources').addEventListener('click',()=>
 document.getElementById('closeResource').addEventListener('click',()=>document.getElementById('resourceDialog').close());
 document.getElementById('openSettings').addEventListener('click',()=>document.getElementById('settingsDialog').showModal());
 document.getElementById('closeSettings').addEventListener('click',()=>document.getElementById('settingsDialog').close());
-document.getElementById('exportBtn').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  a.href=url;a.download='수업진도표_백업.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+function exportBackup(name){
+  const blob=new Blob([JSON.stringify(root,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url;a.download=name||`수업진도표_백업_${todayLocal()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.getElementById('exportBtn').addEventListener('click',()=>exportBackup());
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importInput').click());
 document.getElementById('importInput').addEventListener('change',async e=>{
   const file=e.target.files[0];if(!file)return;
-  try{const text=await file.text();const data=migrateState(JSON.parse(text));if(!data)throw new Error();state=data;saveState();alert('불러오기를 완료했어요.');}catch(err){alert('올바른 백업 파일이 아니에요.');}
+  try{const text=await file.text();const data=migrateRoot(JSON.parse(text));if(!data)throw new Error();if(!confirm('백업 파일을 불러오면 지금 기록이 백업 파일의 기록으로 바뀌어요. 계속할까요?'))return;persistRoot(data);selectTerm(data.terms[data.terms.length-1].id);alert('불러오기를 완료했어요.');}catch(err){alert('올바른 백업 파일이 아니에요.');}finally{e.target.value='';}
   e.target.value='';
 });
 document.getElementById('resetBtn').addEventListener('click',()=>{
-  if(confirm('모든 수업 내용과 진도 체크를 초기화할까요? 되돌릴 수 없으니 먼저 백업 파일을 내보내 두세요.')){state=defaultState();localStorage.removeItem(STORAGE_KEY);saveState();document.getElementById('settingsDialog').close();}
+  if(confirm('모든 학기의 수업 내용과 진도 체크를 초기화할까요? 되돌릴 수 없으니 먼저 백업 파일을 내보내 두세요.')){const t=defaultTerm();persistRoot({terms:[t]});selectTerm(t.id);document.getElementById('settingsDialog').close();}
 });
 
 
 // 이 기기(브라우저)에만 저장합니다.
 function persistState(data){
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  // data는 지금 학기(state)의 새 버전이에요. 전체 데이터(root) 안의 그 학기를 바꿔 저장해요.
+  const terms=root.terms.slice();
+  const i=terms.findIndex(t=>t.id===data.id);
+  if(i>=0)terms[i]=data;else terms.push(data);
+  const nextRoot={...root,terms};
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(nextRoot));
+  root=nextRoot;
 }
+function persistRoot(r){localStorage.setItem(STORAGE_KEY,JSON.stringify(r));root=r;}
 async function storeAttachment(file){
   return {fileId:await storeFile(file)};
 }
 async function deleteFileResource(r){
-  if(r.fileId)await deleteFileFromDB(r.fileId);
+  if(!r.fileId)return;
+  // 다른 학기에서 같은 파일을 쓰고 있으면 지우지 않아요.
+  const used=root.terms.some(t=>t.grades.some(g=>g.lessons.some(l=>(l.resources||[]).some(x=>x.fileId===r.fileId))));
+  if(!used)await deleteFileFromDB(r.fileId);
 }
 async function downloadResourceFile(fileId,path,name){
   try{
